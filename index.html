@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>化学背单词 · Chemistry Vocab</title>
+<style>
+:root{--bg:#0b1220;--panel:#131c2e;--panel2:#182335;--txt:#e8eefc;--dim:#8ea0bd;--line:#243350;--acc:#38d39f;--acc2:#5aa9ff;--warn:#ffb454;--bad:#ff6b6b;--shadow:0 10px 30px rgba(0,0,0,.35)}
+html[data-theme="light"]{--bg:#f4f7fc;--panel:#fff;--panel2:#eef3fb;--txt:#101a2c;--dim:#64748b;--line:#dbe4f2;--acc:#0e9f72;--acc2:#2563eb;--warn:#c27708;--bad:#dc2626;--shadow:0 8px 24px rgba(23,43,77,.10)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:radial-gradient(1200px 600px at 50% -10%,rgba(90,169,255,.16),transparent 60%),var(--bg);color:var(--txt);
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+min-height:100vh;min-height:100dvh;-webkit-text-size-adjust:100%;overflow-x:hidden}
+#app{max-width:760px;margin:0 auto;padding:0 14px 96px;min-height:100vh;min-height:100dvh}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:12px 2px 10px;
+-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background:linear-gradient(var(--bg) 70%,transparent)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:14px;color:#04140f;
+background:linear-gradient(135deg,var(--acc),#8ef0c8);box-shadow:0 4px 14px rgba(56,211,159,.35)}
+.brand b{display:block;font-size:15.5px;letter-spacing:.3px}
+.brand small{display:block;font-size:10.5px;color:var(--dim);letter-spacing:1.2px;text-transform:uppercase}
+.topbtns{display:flex;gap:8px;align-items:center}
+.icon{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--dim);
+display:grid;place-items:center;cursor:pointer;transition:.18s}
+.icon:hover{color:var(--txt);border-color:var(--acc2)}
+.chipbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font-size:11.5px;color:var(--dim);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
+.chip b{color:var(--txt);font-weight:600}
+.view{display:none;animation:fade .22s ease}
+.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+.panel+.panel{margin-top:12px}
+h3{margin:0 0 12px;font-size:14px;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+h3::before{content:"";width:3px;height:13px;border-radius:2px;background:var(--acc)}
+.muted{color:var(--dim);font-size:12.5px;line-height:1.7}
+.seg{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:transparent;color:var(--dim);font-size:13.5px;font-weight:600;padding:9px 6px;border-radius:10px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--panel);color:var(--txt);box-shadow:0 2px 10px rgba(0,0,0,.18)}
+html[data-theme="light"] .seg button.on{background:#fff;box-shadow:0 2px 8px rgba(23,43,77,.12)}
+.catbar{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.catbar::-webkit-scrollbar{display:none}
+.cat{white-space:nowrap;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--dim);cursor:pointer;font-family:inherit}
+.cat.on{background:linear-gradient(135deg,var(--acc),#66e3b6);color:#062017;border-color:transparent;font-weight:700}
+.btn{border:0;border-radius:13px;padding:13px 16px;font-size:14.5px;font-weight:650;cursor:pointer;font-family:inherit;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary{background:linear-gradient(135deg,var(--acc),#63e0b2);color:#04140f;box-shadow:0 6px 18px rgba(56,211,159,.28)}
+.btn-primary:active{transform:translateY(1px)}
+.btn-ghost{background:var(--panel2);color:var(--txt);border:1px solid var(--line)}
+.btn-blue{background:linear-gradient(135deg,var(--acc2),#7cc0ff);color:#04101f}
+.btn-bad{background:rgba(255,107,107,.14);color:var(--bad);border:1px solid rgba(255,107,107,.35)}
+.btn-warn{background:rgba(255,180,84,.14);color:var(--warn);border:1px solid rgba(255,180,84,.35)}
+.btn-block{width:100%}
+.row{display:flex;gap:10px}
+.row>*{flex:1}
+.progline{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:11.5px;color:var(--dim)}
+.bar{flex:1;height:6px;background:var(--panel2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .3s}
+.flash{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:30px 20px 26px;text-align:center;
+box-shadow:var(--shadow);cursor:pointer;min-height:262px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;overflow:hidden;
+-webkit-user-select:none;user-select:none}
+.flash::after{content:"";position:absolute;inset:0;background:radial-gradient(420px 200px at 50% 0%,rgba(90,169,255,.12),transparent 70%);pointer-events:none}
+.flash .cat-tag{font-size:11px;letter-spacing:.6px;color:var(--acc);background:rgba(56,211,159,.1);border:1px solid rgba(56,211,159,.28);padding:3px 10px;border-radius:99px}
+.flash .word{font-size:33px;font-weight:750;letter-spacing:.4px;line-height:1.25;word-break:break-word}
+.flash .fml{margin-top:2px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:21px;color:var(--acc2);letter-spacing:.5px}
+.flash .fml sub,.flash .fml sup{font-size:.66em}
+.flash .zh{font-size:24px;font-weight:700}
+.flash .note{font-size:12.5px;color:var(--dim);line-height:1.6;max-width:92%}
+.flash .hint{font-size:11.5px;color:var(--dim);position:absolute;bottom:12px;left:0;right:0;opacity:.85}
+.flash .speak{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);
+color:var(--acc2);display:grid;place-items:center;cursor:pointer;z-index:2}
+.flash .speak:active{transform:scale(.94)}
+.gradebar{display:flex;gap:8px;margin-top:12px}
+.gradebar .btn{flex:1;flex-direction:column;gap:2px;padding:11px 6px;font-size:13.5px}
+.gradebar .btn small{font-size:10px;font-weight:500;opacity:.8}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--dim);margin-bottom:10px}
+.qbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 16px;text-align:center;margin-bottom:12px}
+.qbox .qtag{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.qbox .qtext{font-size:22px;font-weight:700;line-height:1.35;word-break:break-word}
+.qbox .qfml{font-family:Consolas,monospace;font-size:23px;color:var(--acc2);margin-top:6px}
+.qbox .qfml sub,.qbox .qfml sup{font-size:.66em}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;
+font-size:15px;cursor:pointer;transition:.15s;font-family:inherit;color:var(--txt);text-align:left;width:100%}
+.opt .k{width:22px;height:22px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--dim);flex:none}
+.opt:hover{border-color:var(--acc2)}
+.opt.right{border-color:var(--acc);background:rgba(56,211,159,.12)}
+.opt.right .k{background:var(--acc);color:#04140f;border-color:transparent}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.12)}
+.opt.wrong .k{background:var(--bad);color:#fff;border-color:transparent}
+.fb{margin-top:12px;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.65;background:var(--panel2);border:1px solid var(--line)}
+.fb.ok{border-color:rgba(56,211,159,.4)}
+.fb.no{border-color:rgba(255,107,107,.4)}
+.fb .fml{font-family:Consolas,monospace;color:var(--acc2)}
+.fb .fml sub,.fb .fml sup{font-size:.7em}
+.spellbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 16px;text-align:center}
+.spellbox .zh{font-size:26px;font-weight:750}
+.spellbox .fml{font-family:Consolas,monospace;font-size:22px;color:var(--acc2);margin-top:6px}
+.spellbox .fml sub,.spellbox .fml sup{font-size:.66em}
+.spellbox .meta{font-size:12px;color:var(--dim);margin-top:10px;letter-spacing:1px}
+input[type=text],input[type=search],textarea,select{width:100%;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+border-radius:13px;padding:13px 14px;font-size:16px;font-family:inherit;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--acc2)}
+textarea{min-height:110px;resize:vertical;font-size:13px;line-height:1.6}
+.okflash{animation:okF .4s}
+.nofalsh{animation:noF .4s}
+@keyframes okF{0%{box-shadow:0 0 0 0 rgba(56,211,159,.6)}100%{box-shadow:0 0 0 14px rgba(56,211,159,0)}}
+@keyframes noF{0%{box-shadow:0 0 0 0 rgba(255,107,107,.6)}100%{box-shadow:0 0 0 14px rgba(255,107,107,0)}}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:11px 12px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:750;line-height:1.2}
+.stat span{font-size:10.5px;color:var(--dim)}
+.stat.g b{color:var(--acc)}.stat.b b{color:var(--acc2)}.stat.w b{color:var(--warn)}.stat.r b{color:var(--bad)}
+.rows{display:flex;flex-direction:column;gap:7px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:9px 12px;font-size:12.5px}
+.line .lab{color:var(--dim)}
+.line .val{font-weight:650}
+.tierbar{display:flex;flex-direction:column;gap:8px}
+.trow{display:flex;align-items:center;gap:9px;font-size:11.5px;color:var(--dim)}
+.trow .tn{width:56px;flex:none}
+.trow .tb{flex:1;height:10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+.trow .tb i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));transition:width .5s}
+.trow .tv{width:66px;text-align:right;flex:none}
+.wlist{display:flex;flex-direction:column;gap:6px;max-height:56vh;overflow:auto;padding-right:2px}
+.witem{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;cursor:pointer}
+.witem .dot{width:7px;height:7px;border-radius:99px;flex:none;background:var(--line)}
+.witem .dot.due{background:var(--warn)}.witem .dot.learned{background:var(--acc)}.witem .dot.new{background:var(--acc2)}
+.witem .wtxt{min-width:0;flex:1}
+.witem .w1{font-size:13.5px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.witem .w2{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.witem .wf{font-family:Consolas,monospace;font-size:11.5px;color:var(--acc2);flex:none}
+.witem .wf sub,.witem .wf sup{font-size:.7em}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));
+background:linear-gradient(transparent,var(--bg) 42%)}
+.tabwrap{display:flex;width:100%;max-width:732px;background:rgba(19,28,46,.92);border:1px solid var(--line);border-radius:18px;padding:5px;gap:3px;
+-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:var(--shadow)}
+html[data-theme="light"] .tabwrap{background:rgba(255,255,255,.94)}
+.tabwrap button{flex:1;border:0;background:transparent;color:var(--dim);font-size:11px;font-family:inherit;padding:8px 2px;border-radius:13px;cursor:pointer;
+display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:600}
+.tabwrap button svg{width:20px;height:20px}
+.tabwrap button.on{color:var(--acc);background:rgba(56,211,159,.1)}
+.mask{position:fixed;inset:0;background:rgba(3,7,16,.66);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);z-index:80;display:none;align-items:flex-end;justify-content:center}
+.mask.on{display:flex}
+.modal{width:100%;max-width:720px;background:var(--panel);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom));
+max-height:86vh;overflow:auto;animation:up .24s ease}
+@keyframes up{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+.modal h4{margin:0 0 14px;font-size:15px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.modal .x{border:0;background:var(--panel2);color:var(--dim);width:30px;height:30px;border-radius:9px;cursor:pointer;font-size:15px;flex:none}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--dim);margin-bottom:7px}
+.hint2{font-size:11px;color:var(--dim);margin-top:6px;line-height:1.65}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.switch{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;font-size:13px;margin-bottom:10px}
+.switch input{width:auto;accent-color:var(--acc);transform:scale(1.15)}
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,10px);background:rgba(10,18,32,.96);color:#e8eefc;border:1px solid var(--line);
+padding:10px 18px;border-radius:12px;font-size:12.5px;z-index:200;opacity:0;pointer-events:none;transition:.25s;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.kv{display:flex;justify-content:space-between;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.kv:last-child{border:0}
+.kv span:first-child{color:var(--dim)}
+.badge{font-size:10px;padding:2px 7px;border-radius:99px;background:rgba(90,169,255,.14);color:var(--acc2);border:1px solid rgba(90,169,255,.3)}
+.center{text-align:center}
+.big{font-size:44px;font-weight:800;letter-spacing:1px;line-height:1.1}
+.empty{padding:26px 10px;text-align:center;color:var(--dim);font-size:13px;line-height:1.8}
+.segbtns{display:flex;gap:8px}
+.segbtns button{flex:1;padding:9px 4px;border-radius:11px;border:1px solid var(--line);background:var(--panel2);color:var(--dim);font-family:inherit;font-size:11.5px;font-weight:700;cursor:pointer;line-height:1.35}
+.segbtns button.on{color:var(--acc);border-color:var(--acc);background:rgba(56,211,159,.14)}
+.mini{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;padding:0;margin-left:7px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--acc2);cursor:pointer;vertical-align:middle}
+.mini svg{width:13px;height:13px}
+.mini:active{transform:scale(.94)}
+.fml .mini{position:relative;top:-2px}
+@media (max-width:400px){.flash .word{font-size:28px}.flash .zh{font-size:21px}.big{font-size:36px}.grid4{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">Ch</span>
+      <div><b>化学背单词</b><small>Chemistry Vocab</small></div>
+    </div>
+    <div class="topbtns">
+      <button class="icon" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12.8A8.5 8.5 0 1111.2 3a6.8 6.8 0 009.8 9.8z"/></svg>
+      </button>
+      <button class="icon" onclick="openSettings()" title="设置" aria-label="设置">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 00.3 1.9l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.9-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.9.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.9 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.9l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.9.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.9-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.9v.1a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="chipbar" id="chipbar"></div>
+
+  <section class="view active" id="view-learn">
+    <div class="seg" id="seg">
+      <button data-m="card" class="on">刷词卡</button>
+      <button data-m="quiz">选择题</button>
+      <button data-m="spell">拼写</button>
+    </div>
+    <div class="catbar" id="catbar"></div>
+    <div id="stageCard"></div>
+    <div id="stageQuiz" style="display:none"></div>
+    <div id="stageSpell" style="display:none"></div>
+  </section>
+
+  <section class="view" id="view-review"><div id="reviewStage"></div></section>
+  <section class="view" id="view-test"><div id="testStage"></div></section>
+  <section class="view" id="view-lib"><div id="libStage"></div></section>
+
+  <nav class="tabbar">
+    <div class="tabwrap">
+      <button data-tab="learn" class="on" onclick="switchTab('learn')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="6" width="13" height="15" rx="2"/><path d="M7 3h11a2 2 0 012 2v13"/></svg>
+        <span>学习</span>
+      </button>
+      <button data-tab="review" onclick="switchTab('review')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M21 12a9 9 0 11-2.6-6.4"/><path d="M21 3v6h-6"/><path d="M12 8v4l3 2"/></svg>
+        <span>复习</span>
+      </button>
+      <button data-tab="test" onclick="switchTab('test')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+        <span>测试</span>
+      </button>
+      <button data-tab="lib" onclick="switchTab('lib')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H20v16H6.5A2.5 2.5 0 004 21.5z"/><path d="M4 18.5V21"/><path d="M8 7.5h8M8 11h5"/></svg>
+        <span>词库</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<div class="mask" id="mask" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal"></div>
+</div>
+<div id="toast"></div>
+
+<script id="builtin-data" type="text/plain">
+# ===== 无机化学 · 基础术语 =====
+periodic law|元素周期律||无机-术语
+periodic table|元素周期表||无机-术语
+element|元素||无机-术语
+pure substance|纯物质||无机-术语
+atom|原子||无机-术语
+atomic number|原子序数||无机-术语
+nucleus|原子核||无机-术语|复数 nuclei
+proton|质子||无机-术语
+neutron|中子||无机-术语
+electron|电子||无机-术语
+mass number|质量数||无机-术语
+electrically neutral|电中性的||无机-术语
+chemical behavior|化学行为||无机-术语
+property|性质||无机-术语
+characteristic|特性；特点||无机-术语
+period|周期||无机-术语
+group|族||无机-术语
+periodicity|周期性||无机-术语
+metal|金属||无机-术语
+metalloid|准金属||无机-术语
+nonmetal|非金属||无机-术语
+alkali metal|碱金属||无机-术语|ⅠA 族
+alkaline earth metal|碱土金属||无机-术语|ⅡA 族
+transition element|过渡元素||无机-术语
+inner transition element|内过渡元素||无机-术语
+ion|离子||无机-术语
+ionic|离子的||无机-术语
+ionic charge|离子电荷||无机-术语
+anion|阴离子||无机-术语
+compound|化合物||无机-术语
+molecule|分子||无机-术语
+acid|酸||无机-术语
+base|碱||无机-术语
+salt|盐||无机-术语
+oxide|氧化物||无机-术语
+metallic oxide|金属氧化物||无机-术语
+nonmetallic oxide|非金属氧化物||无机-术语
+basic anhydride|碱酐||无机-术语
+acidic anhydride|酸酐||无机-术语
+electrolyte|电解质||无机-术语
+nonelectrolyte|非电解质||无机-术语
+dissolve|溶解||无机-术语
+solution|溶液||无机-术语
+aqueous solution|水溶液||无机-术语|缩写 aq.
+inert|惰性的||无机-术语
+conductor|导体||无机-术语
+electric current|电流||无机-术语
+negative|阴性的；负的||无机-术语
+positive|阳性的；正的||无机-术语
+valence|化合价||无机-术语
+coordinate valence|配价||无机-术语
+helium|氦气|He|无机-术语|稀有气体
+# ===== 无机化学 · 分析仪器与谱学 =====
+vapor-phase chromatography|气相色谱||无机-分析
+gas-liquid partition chromatography|气液分配色谱法||无机-分析
+gas chromatography|气相色谱法||无机-分析|缩写 GC
+separation|分离||无机-分析
+identification|鉴定||无机-分析
+component|组分||无机-分析
+mixture|混合物||无机-分析
+partition|分配||无机-分析
+vapor phase|气相||无机-分析
+liquid phase|液相||无机-分析
+volatile|挥发性的||无机-分析
+column|色谱柱||无机-分析
+non-volatile liquid|非挥发性液体||无机-分析
+adsorbent|吸附剂||无机-分析
+inject|注射；进样||无机-分析
+sample|样品||无机-分析
+chamber|样品室||无机-分析
+mechanical recorder|机械记录仪||无机-分析
+detect|检测||无机-分析
+detector|检测器||无机-分析
+carrier gas|载气||无机-分析
+retention time|保留时间||无机-分析
+variable|变量||无机-分析
+qualitative analysis|定性分析||无机-分析
+quantitative analysis|定量分析||无机-分析
+peak area|峰面积||无机-分析
+integrator|积分仪||无机-分析
+infrared spectrum|红外光谱||无机-分析|缩写 IR
+electromagnetic spectrum|电磁波谱||无机-分析
+wavelength|波长||无机-分析|符号 λ
+frequency|频率||无机-分析|符号 ν
+wave number|波数||无机-分析
+visible region|可见光区||无机-分析
+microwave region|微波区||无机-分析
+infrared region|红外光区||无机-分析
+vibrational energy|振动能量||无机-分析
+stretching|伸缩振动||无机-分析
+bending|弯曲振动||无机-分析
+rotational motion|转动||无机-分析
+functional group|官能团||无机-分析
+absorption|吸收||无机-分析
+apparatus|器械；装置||无机-分析
+reagent|试剂||无机-分析
+hydrogen bond|氢键||无机-分析
+# ===== 无机化学 · 热力学与平衡 =====
+thermodynamics|热力学||无机-热力学
+entropy|熵||无机-热力学|符号 S
+enthalpy change|焓变||无机-热力学|符号 ΔH
+heat capacity|热容||无机-热力学
+state function|状态函数||无机-热力学
+ideal gas|理想气体||无机-热力学
+initial state|初始状态||无机-热力学
+final state|终了状态||无机-热力学
+intensive property|强度性质||无机-热力学
+extensive property|广度性质||无机-热力学
+endothermic|吸热的||无机-热力学
+exothermic|放热的||无机-热力学
+chemical equilibrium|化学平衡||无机-热力学
+kinetics|动力学||无机-热力学
+equilibrium state|平衡状态||无机-热力学
+net change|净变化||无机-热力学
+equilibrium constant|平衡常数||无机-热力学|符号 K
+opposing|相反的||无机-热力学
+temperature|温度||无机-热力学
+pressure|压力||无机-热力学
+concentration|浓度||无机-热力学
+catalyst|催化剂||无机-热力学
+solvent|溶剂||无机-热力学
+solute|溶质||无机-热力学
+
+# ===== 无机化学 · 酸的命名 Nomenclature of Acids =====
+hydrofluoric acid|氢氟酸|HF|无机-酸
+hydrochloric acid|盐酸|HCl|无机-酸
+hydrobromic acid|氢溴酸|HBr|无机-酸
+hydroiodic acid|氢碘酸|HI|无机-酸
+hydrocyanic acid|氢氰酸|HCN|无机-酸
+sulfuric acid|硫酸|H2SO4|无机-酸
+nitric acid|硝酸|HNO3|无机-酸
+carbonic acid|碳酸|H2CO3|无机-酸
+phosphoric acid|磷酸|H3PO4|无机-酸
+acetic acid|乙酸（醋酸）|CH3CO2H|无机-酸|亦写作 CH3COOH
+hypochlorous acid|次氯酸|HClO|无机-酸
+chlorous acid|亚氯酸|HClO2|无机-酸
+chloric acid|氯酸|HClO3|无机-酸
+perchloric acid|高氯酸|HClO4|无机-酸
+hypobromous acid|次溴酸|HBrO|无机-酸
+bromous acid|亚溴酸|HBrO2|无机-酸
+bromic acid|溴酸|HBrO3|无机-酸
+perbromic acid|高溴酸|HBrO4|无机-酸
+hypoiodous acid|次碘酸|HIO|无机-酸
+iodous acid|亚碘酸|HIO2|无机-酸
+iodic acid|碘酸|HIO3|无机-酸
+periodic acid|高碘酸|HIO4|无机-酸
+hypophosphorous acid|次磷酸|H3PO2|无机-酸
+phosphorous acid|亚磷酸|H3PO3|无机-酸
+nitrous acid|亚硝酸|HNO2|无机-酸
+sulfurous acid|亚硫酸|H2SO3|无机-酸
+manganic acid|锰酸|H2MnO4|无机-酸
+permanganic acid|高锰酸|HMnO4|无机-酸
+# ===== 无机化学 · 盐与碱 Nomenclature of Salts & Bases =====
+sodium acetate|乙酸钠|NaOAc|无机-盐|亦写作 CH3COONa
+sodium chloride|氯化钠|NaCl|无机-盐
+potassium fluoride|氟化钾|KF|无机-盐
+cesium fluoride|氟化铯|CsF|无机-盐|原表排版疑似误写作 KF，已校正
+sodium hydroxide|氢氧化钠|NaOH|无机-碱
+potassium hydroxide|氢氧化钾|KOH|无机-碱
+lithium hydroxide|氢氧化锂|LiOH|无机-碱
+cesium hydroxide|氢氧化铯|CsOH|无机-碱
+ammonium hydroxide|氢氧化铵（氨水）|NH4OH|无机-碱
+magnesium hydroxide|氢氧化镁|Mg(OH)2|无机-碱
+calcium hydroxide|氢氧化钙|Ca(OH)2|无机-碱
+barium hydroxide|氢氧化钡|Ba(OH)2|无机-碱
+# ===== 无机化学 · 氧化物（Stock 命名）=====
+copper(II) oxide|氧化铜|CuO|无机-氧化物
+copper(I) oxide|氧化亚铜|Cu2O|无机-氧化物
+copper(II) sulfate|硫酸铜|CuSO4|无机-氧化物
+copper(I) chloride|氯化亚铜|CuCl|无机-氧化物
+iron(III) oxide|氧化铁|Fe2O3|无机-氧化物
+iron(II) oxide|氧化亚铁|FeO|无机-氧化物
+manganese(II) oxide|氧化锰|MnO|无机-氧化物
+manganese(IV) oxide|二氧化锰|MnO2|无机-氧化物
+mercury(II) sulfide|硫化汞|HgS|无机-氧化物
+mercury(I) sulfide|硫化亚汞|Hg2S|无机-氧化物
+lead(II) sulfide|硫化铅|PbS|无机-氧化物
+lead(IV) acetate|四乙酸铅|Pb(OAc)4|无机-氧化物
+carbon dioxide|二氧化碳|CO2|无机-氧化物
+carbon monoxide|一氧化碳|CO|无机-氧化物|原表疑似误写作 CO2，已校正
+sulfur dioxide|二氧化硫|SO2|无机-氧化物
+sulfur trioxide|三氧化硫|SO3|无机-氧化物
+dinitrogen monoxide|一氧化二氮|N2O|无机-氧化物|俗名 笑气
+nitrogen monoxide|一氧化氮|NO|无机-氧化物
+dinitrogen trioxide|三氧化二氮|N2O3|无机-氧化物
+dinitrogen pentoxide|五氧化二氮|N2O5|无机-氧化物
+phosphorus trioxide|三氧化二磷|P2O3|无机-氧化物
+phosphorus pentoxide|五氧化二磷|P2O5|无机-氧化物
+
+# ===== 有机化学 · 烷烃与烷基（1-10 碳）=====
+alkane|烷烃|CnH2n+2|有机-烃|饱和烃 saturated hydrocarbon
+methane|甲烷|CH4|有机-烃
+methyl|甲基|CH3-|有机-基团
+ethane|乙烷|C2H6|有机-烃
+ethyl|乙基|C2H5-|有机-基团
+propane|丙烷|C3H8|有机-烃
+propyl|丙基|C3H7-|有机-基团
+butane|丁烷|C4H10|有机-烃
+butyl|丁基|C4H9-|有机-基团
+pentane|戊烷|C5H12|有机-烃
+pentyl|戊基|C5H11-|有机-基团
+hexane|己烷|C6H14|有机-烃
+hexyl|己基|C6H13-|有机-基团
+heptane|庚烷|C7H16|有机-烃
+heptyl|庚基|C7H15-|有机-基团
+octane|辛烷|C8H18|有机-烃
+octyl|辛基|C8H17-|有机-基团
+nonane|壬烷|C9H20|有机-烃
+nonyl|壬基|C9H19-|有机-基团
+decane|癸烷|C10H22|有机-烃
+decyl|癸基|C10H21-|有机-基团
+alkene|烯烃|CnH2n|有机-烃|含 C=C 双键
+ethene|乙烯|CH2=CH2|有机-烃|非系统名 ethylene
+ethenyl|乙烯基|CH2=CH-|有机-基团|非系统名 vinyl
+propene|丙烯|CH3-CH=CH2|有机-烃
+propenyl|丙烯基|CH3-CH=CH-|有机-基团
+butene|丁烯|C4H8|有机-烃
+pentene|戊烯|C5H10|有机-烃
+hexene|己烯|C6H12|有机-烃
+heptene|庚烯|C7H14|有机-烃
+octene|辛烯|C8H16|有机-烃
+nonene|壬烯|C9H18|有机-烃
+decene|癸烯|C10H20|有机-烃
+decenyl|癸烯基|C10H19-|有机-基团
+alkyne|炔烃|CnH2n-2|有机-烃|含 C≡C 三键
+ethyne|乙炔|HC≡CH|有机-烃|非系统名 acetylene
+ethynyl|乙炔基|HC≡C-|有机-基团
+propyne|丙炔|CH3-C≡CH|有机-烃
+propynyl|丙炔基|CH3-C≡C-|有机-基团
+1-propenyl|1-丙烯基|CH3-CH=CH-|有机-基团
+2-propynyl|2-丙炔基（炔丙基）|CH≡C-CH2-|有机-基团
+butyne|丁炔|C4H6|有机-烃
+pentyne|戊炔|C5H8|有机-烃
+hexyne|己炔|C6H10|有机-烃
+heptyne|庚炔|C7H12|有机-烃
+octyne|辛炔|C8H14|有机-烃
+nonyne|壬炔|C9H16|有机-烃
+decyne|癸炔|C10H18|有机-烃
+decynyl|癸炔基|C10H17-|有机-基团
+alkadiene|二烯烃||有机-烃|含两个 C=C
+1,3-butadiene|1,3-丁二烯|CH2=CH-CH=CH2|有机-烃
+1,4-hexadiene|1,4-己二烯|CH3-CH=CH-CH2-CH=CH2|有机-烃
+1,3-butadiyne|1,3-丁二炔|CH≡CH-C≡CH|有机-烃
+allene|丙二烯|CH2=C=CH2|有机-烃|累积二烯
+isoprene|异戊二烯|CH2=C(CH3)-CH=CH2|有机-烃|2-甲基-1,3-丁二烯
+allyl|烯丙基（2-丙烯基）|CH2=CH-CH2-|有机-基团|亦作 2-propenyl
+isopropenyl|异丙烯基|CH2=C(CH3)-|有机-基团
+cycloalkane|环烷烃|CnH2n|有机-烃
+cyclopropane|环丙烷|C3H6|有机-环烷
+cyclobutane|环丁烷|C4H8|有机-环烷
+cyclopentane|环戊烷|C5H10|有机-环烷
+cyclohexane|环己烷|C6H12|有机-环烷
+cycloheptane|环庚烷|C7H14|有机-环烷
+cyclooctane|环辛烷|C8H16|有机-环烷
+3-bromocyclopentanone|3-溴环戊酮|C5H7BrO|有机-环烷
+saturated hydrocarbon|饱和烃||有机-术语
+unsaturated hydrocarbon|不饱和烃||有机-术语
+
+# ===== 有机化学 · 醇、酚、烷氧基 =====
+alcohol|醇||有机-含氧|R-OH
+methanol|甲醇|CH3OH|有机-含氧|俗名 木醇
+ethanol|乙醇|C2H5OH|有机-含氧|俗名 酒精
+propanol|丙醇|C3H7OH|有机-含氧
+butanol|丁醇|C4H9OH|有机-含氧
+pentanol|戊醇|C5H11OH|有机-含氧
+hexanol|己醇|C6H13OH|有机-含氧
+heptanol|庚醇|C7H15OH|有机-含氧
+methoxy|甲氧基|CH3O-|有机-基团
+ethoxy|乙氧基|C2H5O-|有机-基团
+propoxy|丙氧基|C3H7O-|有机-基团
+butoxy|丁氧基|C4H9O-|有机-基团
+pentyloxy|戊氧基|C5H11O-|有机-基团
+hexyloxy|己氧基|C6H13O-|有机-基团
+allyl alcohol|烯丙醇|CH2=CH-CH2OH|有机-含氧
+allyloxy|烯丙氧基|CH2=CH-CH2O-|有机-基团
+phenol|苯酚|C6H5OH|有机-芳香|俗名 石炭酸
+phenoxy|苯氧基|C6H5O-|有机-基团
+cresol|甲酚|CH3-C6H4-OH|有机-芳香|邻/间/对甲酚
+cresoxy|甲苯氧基|CH3-C6H4-O-|有机-基团
+naphthol|萘酚|C10H7OH|有机-芳香
+naphthoxy|萘氧基|C10H7O-|有机-基团
+# ===== 有机化学 · 胺 =====
+amine|胺||有机-含氮|R-NH2
+methanamine|甲胺|CH3NH2|有机-含氮
+aniline|苯胺|C6H5NH2|有机-含氮
+toluidine|甲苯胺|CH3-C6H4-NH2|有机-含氮
+naphthylamine|萘胺|C10H7NH2|有机-含氮
+butyl amine|丁胺|C4H9NH2|有机-含氮
+N-methylbutylamine|N-甲基丁胺|C4H9NHCH3|有机-含氮|仲胺
+triethylamine|三乙胺|(C2H5)3N|有机-含氮|叔胺
+allyl amine|烯丙胺|CH2=CH-CH2NH2|有机-含氮
+hydrazine|肼|H2N-NH2|有机-含氮
+hydrazide|酰肼|R-CO-NHNH2|有机-含氮
+amide|酰胺|R-CO-NH2|有机-含氮
+imide|酰亚胺|(R-CO)2NH|有机-含氮
+isocyanide|异腈|R-NC|有机-含氮
+# ===== 有机化学 · 羧酸及其衍生物 =====
+carboxylic acid|羧酸|R-CO2H|有机-羧酸
+hexanoic acid|己酸|CH3(CH2)4CO2H|有机-羧酸
+pentane-1,2,4-tricarboxylic acid|戊烷-1,2,4-三甲酸|HO2C-CH2-CH(CO2H)-CH2-CO2H|有机-羧酸
+cyclohexanecarboxylic acid|环己基甲酸|C6H11-CO2H|有机-羧酸
+4-chlorocyclohexanecarboxylic acid|4-氯环己基甲酸|Cl-C6H10-CO2H|有机-羧酸
+4-azido-3-hydroxycyclohexane carboxylic acid|4-叠氮基-3-羟基环己基甲酸|N3-C6H9(OH)-CO2H|有机-羧酸
+benzoic acid|苯甲酸|C6H5CO2H|有机-芳香酸
+3-iodobenzoic acid|3-碘苯甲酸|I-C6H4-CO2H|有机-芳香酸
+3-bromo-5-nitrobenzoic acid|3-溴-5-硝基苯甲酸|C7H4BrNO4|有机-芳香酸
+2-naphthoic acid|2-萘甲酸|C10H7CO2H|有机-芳香酸
+(E)-4-bromo-5-nitrohex-2-enoic acid|(E)-4-溴-5-硝基己-2-烯酸|C6H8BrNO4|有机-羧酸
+hexanal|己醛|CH3(CH2)4CHO|有机-醛
+cyclohexanecarbaldehyde|环己基甲醛|C6H11-CHO|有机-醛
+benzaldehyde|苯甲醛|C6H5CHO|有机-醛
+pentane-1,2,4-tricarbaldehyde|戊烷-1,2,4-三甲醛|OHC-CH2-CH(CHO)-CH2-CHO|有机-醛
+hexanoyl chloride|己酰氯|CH3(CH2)4COCl|有机-酰卤
+cyclohexanecarbonyl chloride|环己基甲酰氯|C6H11-COCl|有机-酰卤
+benzoyl chloride|苯甲酰氯|C6H5COCl|有机-酰卤
+pentane-1,2,4-tricarbonyl trichloride|戊烷-1,2,4-三甲酰氯|C8H9Cl3O3|有机-酰卤
+hexanamide|己酰胺|CH3(CH2)4CONH2|有机-酰胺
+cyclohexanecarboxamide|环己基甲酰胺|C6H11-CONH2|有机-酰胺
+benzamide|苯甲酰胺|C6H5CONH2|有机-酰胺
+cyclohexanecarbonitrile|环己基甲腈|C6H11-CN|有机-腈
+benzonitrile|苯甲腈|C6H5CN|有机-腈
+pentane-1,2,4-tricarbonitrile|戊烷-1,2,4-三甲腈|C8H9N3|有机-腈
+# ===== 有机化学 · 只作前缀的基团 =====
+fluoro|氟代（氟基）|-F|有机-基团
+chloro|氯代（氯基）|-Cl|有机-基团
+bromo|溴代（溴基）|-Br|有机-基团
+iodo|碘代（碘基）|-I|有机-基团
+methylthio|甲硫基|-SMe|有机-基团
+diazo|重氮基|-N2|有机-基团
+azido|叠氮基|-N3|有机-基团
+nitroso|亚硝基|-NO|有机-基团
+nitro|硝基|-NO2|有机-基团
+# ===== 有机化学 · 前后缀与术语 =====
+cyclo-|环（前缀）||有机-前缀|如 cyclohexane
+iso-|异（前缀）||有机-前缀|如 isopropane→isobutane
+sec-|仲（前缀）||有机-前缀|secondary
+tert-|叔（前缀）||有机-前缀|tertiary
+neo-|新（前缀）||有机-前缀
+homo-|高（同系，前缀）||有机-前缀
+nor-|去甲（前缀）||有机-前缀
+self-|自（前缀）||有机-前缀
+de-|脱（前缀）||有机-前缀|如 dehydrogenation
+ortho-/o-|邻位（前缀）||有机-前缀
+meta-/m-|间位（前缀）||有机-前缀
+para-/p-|对位（前缀）||有机-前缀
+uni-|单（前缀）||有机-前缀
+exo-|外（前缀）||有机-前缀
+re-|再（前缀）||有机-前缀
+photo-|光（前缀）||有机-前缀
+anhydride|酐||有机-术语|酸酐
+-adiene|二烯（后缀）||有机-后缀
+-atriene|三烯（后缀）||有机-后缀
+-dienyl|二烯基（后缀）||有机-后缀
+ether|醚|R-O-R'|有机-含氧
+diethyl ether|乙醚|C2H5-O-C2H5|有机-含氧|常用溶剂
+aldehyde|醛|R-CHO|有机-含氧
+ketone|酮|R-CO-R'|有机-含氧
+ester|酯|R-COO-R'|有机-含氧
+acyl halide|酰卤|R-COX|有机-酰卤
+thio|硫代（前缀）||有机-术语
+derivative|衍生物||有机-术语
+radical|自由基；基团||有机-术语
+free radical|自由基||有机-术语
+characteristic group|特征基团||有机-术语
+substitutive|取代的||有机-术语
+substitutive nomenclature|取代命名法||有机-术语
+substituent|取代基||有机-术语
+parent chain|主链||有机-术语
+halogen|卤素||有机-术语
+halogenation|卤化反应||有机-术语
+addition|加成反应||有机-术语
+oxygenate|加氧；氧化||有机-术语
+oxygenation|加氧作用；氧化||有机-术语
+combustion|燃烧||有机-术语
+side reaction|副反应||有机-术语
+eliminate|消除||有机-术语
+elimination|消除反应||有机-术语
+synthesis|合成||有机-术语
+catalysis|催化||有机-术语
+nucleophilic reaction|亲核反应||有机-术语
+test tube|试管||有机-术语
+nomenclature|命名法||有机-术语|缩写 nomen.
+
+</script>
+<script>
+/* ========== 化学背单词 · 单文件应用 ========== */
+'use strict';
+var LS_KEY = 'chem_vocab_v2';
+var store = { settings:{autoSpeak:true, autoFormula:true, sayZh:false, sound:false, dailyNew:20, dailyReview:100, theme:'dark',
+  src:'auto', voiceURI:'', accent:'us', rate:1, pitch:1, vol:1, readStyle:'name'}, srs:{}, stats:{}, custom:[] };
+var WORDS = [];        // {id, w, zh, f, cat, note}
+var pool = [];         // 当前分类可选词
+var curCat = 'all';
+var mode = 'card';
+var queue = [], qpos = 0, flipped = false;
+var session = {right:0, wrong:0, total:0};
+var voiceOn = true;
+
+/* ---------- 工具 ---------- */
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function todayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dayDiff(a,b){ return Math.round((b-a)/86400000); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function pick(a,n){ return shuffle(a).slice(0,n); }
+function toast(msg){ var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove('on'); },1800); }
+/* 化学式渲染：字母后数字变下标，^ 后的数字/符号变上标 */
+function fml(s){
+  if(!s) return '';
+  var out = esc(s);
+  out = out.replace(/([A-Za-z\)\]])(\d+)/g, '$1<sub>$2</sub>');
+  out = out.replace(/\^(\d*[+\-])/g, '<sup>$1</sup>');
+  return out;
+}
+function hasCJK(s){ return /[\u4e00-\u9fa5]/.test(s); }
+
+/* ---------- 语音引擎：多音源 / 化学式拼读 / 可配置 ---------- */
+var voiceList = [];
+var voiceOn = true;
+var onlineState = 'unknown';          // unknown | ok | fail
+var onlineFailAt = 0;
+var ONLINE_COOLDOWN = 8 * 60 * 1000;  // 自动模式下在线音源失败后 8 分钟内不再重试
+var sayIndex = {};                    // 化学式 -> 英文名（由词库自动建立）
+var curAudio = null;
+var lastVoice = { engine: '', text: '', at: 0 };
+
+/* 常见基团/片段的口语读法 */
+var GROUPSAY = {
+  'OH':'hydroxyl','HO':'hydroxyl','COOH':'carboxyl','CO2H':'carboxyl','CHO':'formyl','NH2':'amino',
+  'NO2':'nitro','CN':'cyano','NC':'isocyano','OCH3':'methoxy','OC2H5':'ethoxy','C6H5':'phenyl',
+  'SO3H':'sulfo','CO':'carbonyl','CH3':'methyl','C2H5':'ethyl','CH2':'methylene','CH':'methine',
+  'C2H3':'vinyl','CH2CH':'vinyl','COOCH3':'methyl ester','COOC2H5':'ethyl ester','CONH2':'carboxamide',
+  'COCl':'acyl chloride','N3':'azido','SH':'mercapto','SN':'thio','SO3Na':'sodium sulfonate',
+  'CH3CO':'acetyl','C6H4':'phenylene','CH2OH':'hydroxymethyl','COO':'ester','C6H5OH':'phenol'
+};
+
+/* 元素符号 -> 英文名（name 读法用） */
+var ELEMNAME = {
+  H:'hydrogen', He:'helium', Li:'lithium', Be:'beryllium', B:'boron', C:'carbon', N:'nitrogen',
+  O:'oxygen', F:'fluorine', Ne:'neon', Na:'sodium', Mg:'magnesium', Al:'aluminium', Si:'silicon',
+  P:'phosphorus', S:'sulfur', Cl:'chlorine', Ar:'argon', K:'potassium', Ca:'calcium', Ti:'titanium',
+  V:'vanadium', Cr:'chromium', Mn:'manganese', Fe:'iron', Co:'cobalt', Ni:'nickel', Cu:'copper',
+  Zn:'zinc', Ga:'gallium', Ge:'germanium', As:'arsenic', Se:'selenium', Br:'bromine', Kr:'krypton',
+  Rb:'rubidium', Sr:'strontium', Y:'yttrium', Zr:'zirconium', Mo:'molybdenum', Ag:'silver',
+  Cd:'cadmium', Sn:'tin', Sb:'antimony', I:'iodine', Cs:'caesium', Ba:'barium', W:'tungsten',
+  Pt:'platinum', Au:'gold', Hg:'mercury', Pb:'lead', Bi:'bismuth', Mn2:'manganese',
+  D:'deuterium', T:'tritium', R:'alkyl', X:'halogen', M:'metal'
+};
+
+/* 常见化学式/离子的标准英文读法（优先于逐符号拼读） */
+var SAY_EXTRA = {
+  'CH3COOH':'acetic acid','CH3CO2H':'acetic acid','HCO2H':'formic acid','HCOOH':'formic acid',
+  'C2H5COOH':'propionic acid','C6H5COOH':'benzoic acid','H2C2O4':'oxalic acid',
+  'CH3OH':'methanol','C2H5OH':'ethanol','C2H6O':'ethanol','CH4':'methane','C2H6':'ethane',
+  'C3H8':'propane','C4H10':'butane','C2H4':'ethene','C2H2':'ethyne','C3H6':'propene',
+  'C6H6':'benzene','C6H5CH3':'toluene','C6H5NH2':'aniline','C6H12O6':'glucose',
+  'C12H22O11':'sucrose','CH3CHO':'acetaldehyde','CH3COCH3':'acetone','CH3OCH3':'dimethyl ether',
+  'CH3COOCH3':'methyl acetate','CH3COOC2H5':'ethyl acetate','CH3CONH2':'acetamide','CH3NH2':'methylamine',
+  'NH3':'ammonia','NH4':'ammonium ion','NH4+':'ammonium ion','NO':'nitric oxide','NO2':'nitrogen dioxide',
+  'N2O':'nitrous oxide','SO2':'sulfur dioxide','SO3':'sulfur trioxide','H2O2':'hydrogen peroxide',
+  'CO':'carbon monoxide','KMnO4':'potassium permanganate','K2Cr2O7':'potassium dichromate',
+  'Na2CO3':'sodium carbonate','NaHCO3':'sodium bicarbonate','CaCO3':'calcium carbonate',
+  'CaO':'calcium oxide','Ca(OH)2':'calcium hydroxide','NaOH':'sodium hydroxide','KOH':'potassium hydroxide',
+  'Al2O3':'aluminium oxide','Al(OH)3':'aluminium hydroxide','Fe2O3':'iron three oxide',
+  'Fe3O4':'iron two three oxide','FeO':'iron two oxide','CuO':'copper two oxide','Cu2O':'copper one oxide',
+  'CuSO4':'copper two sulfate','CuSO45H2O':'copper two sulfate pentahydrate','AgNO3':'silver nitrate',
+  'BaCl2':'barium chloride','BaSO4':'barium sulfate','Ba(OH)2':'barium hydroxide','MgO':'magnesium oxide',
+  'MgCl2':'magnesium chloride','ZnSO4':'zinc sulfate','HNO2':'nitrous acid','HClO4':'perchloric acid',
+  'H2SO3':'sulfurous acid','H2SiO3':'silicic acid','CCl4':'carbon tetrachloride','CHCl3':'chloroform',
+  'P2O5':'phosphorus pentoxide','H2S':'hydrogen sulfide','HI':'hydrogen iodide','HBr':'hydrogen bromide',
+  'SO42':'sulfate ion','SO4^2':'sulfate ion','NO3':'nitrate ion','NO3-':'nitrate ion','CO32':'carbonate ion',
+  'CO3^2':'carbonate ion','OH-':'hydroxide ion','HCO3-':'bicarbonate ion','MnO4-':'permanganate ion',
+  'PO43':'phosphate ion','PO4^3':'phosphate ion','CN-':'cyanide ion','ClO-':'hypochlorite ion',
+  'Cr2O72':'dichromate ion','Cr2O7^2':'dichromate ion','SO32':'sulfite ion','HSO4-':'hydrogen sulfate ion'
+};
+
+var NUMWORD = {'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine'};
+
+function loadVoices(){
+  if(!('speechSynthesis' in window)) return;
+  try{
+    var v = window.speechSynthesis.getVoices() || [];
+    if(v && v.length) voiceList = v;
+  }catch(e){ voiceList = []; }
+  fillVoiceSelect();
+  updateVoiceBadge();
+}
+if('speechSynthesis' in window){
+  loadVoices();
+  try{ window.speechSynthesis.onvoiceschanged = loadVoices; }catch(e){}
+  setTimeout(loadVoices, 300);
+  setTimeout(loadVoices, 1200);
+}
+
+function enVoiceList(){
+  return voiceList.filter(function(v){ return /^en/i.test(v.lang || ''); });
+}
+function zhVoice(){
+  var l = voiceList.filter(function(v){ return /^(zh|cmn)/i.test(v.lang || ''); });
+  return l[0] || null;
+}
+function bestVoice(){
+  var want = store.settings.voiceURI;
+  if(want){
+    var hit = voiceList.filter(function(v){ return (v.voiceURI === want) || (v.name === want); })[0];
+    if(hit) return hit;
+  }
+  var list = enVoiceList();
+  if(!list.length) return null;
+  var prefer = ['en-US', 'en-GB', 'en-AU', 'en-CA', 'en'];
+  for(var i = 0; i < prefer.length; i++){
+    var cand = list.filter(function(v){ return String(v.lang || '').toLowerCase().indexOf(prefer[i].toLowerCase()) === 0; });
+    if(!cand.length) continue;
+    var local = cand.filter(function(v){ return v.localService; });
+    return local[0] || cand[0];
+  }
+  return list[0];
+}
+function fillVoiceSelect(){
+  var sel = document.getElementById('setVoice');
+  if(!sel) return;
+  var cur = store.settings.voiceURI || '';
+  var html = '<option value="">自动选择（当前系统最佳语音）</option>';
+  var ens = enVoiceList();
+  if(ens.length){
+    html += '<optgroup label="英文语音（推荐）">';
+    ens.forEach(function(v){
+      var val = v.voiceURI || v.name || '';
+      html += '<option value="' + esc(val) + '">' + esc((v.name || v.lang || 'voice')) +
+        ' · ' + esc(v.lang || '') + (v.localService ? '（本地）' : '（需联网）') + '</option>';
+    });
+    html += '</optgroup>';
+  }
+  var zhs = voiceList.filter(function(v){ return /^(zh|cmn)/i.test(v.lang || ''); });
+  if(zhs.length){
+    html += '<optgroup label="中文语音（读释义用）">';
+    zhs.forEach(function(v){
+      var val = v.voiceURI || v.name || '';
+      html += '<option value="' + esc(val) + '">' + esc((v.name || v.lang || 'voice')) + ' · ' + esc(v.lang || '') + '</option>';
+    });
+    html += '</optgroup>';
+  }
+  sel.innerHTML = html;
+  if(cur){
+    var ok = Array.prototype.some.call(sel.options, function(o){ return o.value === cur; });
+    sel.value = ok ? cur : '';
+  }
+}
+function voiceDiagText(){
+  var parts = [];
+  if(!('speechSynthesis' in window)){
+    parts.push('系统语音：当前浏览器不支持');
+  }else{
+    var en = enVoiceList().length;
+    var bv = bestVoice();
+    parts.push('系统语音：' + voiceList.length + ' 个语音包（英文 ' + en + ' 个）' + (bv ? '，当前角色 ' + (bv.name || bv.lang) : '，未检测到英文语音'));
+  }
+  parts.push('在线真人：' + (onlineState === 'ok' ? '可用' : (onlineState === 'fail' ? '不可用（已回退系统语音）' : '未测试')));
+  if(lastVoice.engine) parts.push('上次播放：' + lastVoice.engine);
+  return parts.join('　|　');
+}
+function updateVoiceBadge(){
+  var vi = document.getElementById('voiceInfo');
+  if(vi) vi.textContent = voiceDiagText();
+}
+function clampRate(r){
+  r = parseFloat(r);
+  if(!isFinite(r) || r <= 0) r = 1;
+  return Math.min(1.6, Math.max(0.4, r));
+}
+
+/* 由词库建立“化学式 -> 英文名”映射，使 H2SO4 直接读成 sulfuric acid */
+function buildFormulaSayIndex(){
+  sayIndex = {};
+  if(typeof WORDS === 'undefined' || !WORDS || !WORDS.length) return;
+  WORDS.forEach(function(w){
+    if(!w || !w.f || !w.w) return;
+    var k = String(w.f).replace(/[\s\-–—_·]/g, '').toUpperCase();
+    if(!k || k.length < 2) return;
+    if(!sayIndex[k]) sayIndex[k] = w.w;
+    if(k.indexOf('COOH') >= 0 && !sayIndex[k.replace(/COOH/g, 'CO2H')]) sayIndex[k.replace(/COOH/g, 'CO2H')] = w.w;
+    if(k.indexOf('CO2H') >= 0 && !sayIndex[k.replace(/CO2H/g, 'COOH')]) sayIndex[k.replace(/CO2H/g, 'COOH')] = w.w;
+  });
+}
+
+/* 化学式/基团 -> 可朗读的英文 */
+function chemSpoken(raw){
+  var s = String(raw == null ? '' : raw).replace(/[（）]/g, ' ').trim();
+  if(!s) return '';
+  var style = store.settings.readStyle || 'name';
+  var key = s.replace(/[\s\-–—_·]/g, '').toUpperCase();
+  if(style !== 'letter'){
+    if(key && sayIndex[key]) return sayIndex[key];
+    if(key && SAY_EXTRA[key]) return SAY_EXTRA[key];
+    if(key && GROUPSAY[key]) return GROUPSAY[key] + ' group';
+  }
+  var out = [];
+  var i = 0, n = s.length;
+  while(i < n){
+    var ch = s.charAt(i);
+    if(ch === ' ' || ch === '\t' || ch === '.' || ch === '·'){ i++; continue; }
+    if(ch === '='){ out.push('double bond'); i++; continue; }
+    if(ch === '≡'){ out.push('triple bond'); i++; continue; }
+    if(ch === '→'){ out.push('yields'); i++; continue; }
+    if(ch === '+' || ch === '＋'){ out.push('plus'); i++; continue; }
+    if(ch === '^'){ i++; continue; }
+    if(ch === '-' || ch === '–' || ch === '—'){
+      var prev = s.charAt(i - 1), next = s.charAt(i + 1);
+      if(/[A-Za-z0-9)\]]/.test(prev) && /[A-Za-z0-9(\[]/.test(next)) out.push('single bond');
+      i++; continue;
+    }
+    if(ch === '(' || ch === ')' || ch === '[' || ch === ']' || ch === '/'){ i++; continue; }
+    if(ch >= '0' && ch <= '9'){
+      while(i < n && s.charAt(i) >= '0' && s.charAt(i) <= '9'){ out.push(NUMWORD[s.charAt(i)]); i++; }
+      continue;
+    }
+    var m = /^([A-Z][a-z]?)/.exec(s.substr(i));
+    if(m){
+      var sym = m[1];
+      var full = ELEMNAME[sym];
+      if(style === 'letter' || !full){
+        if(sym.length === 1) out.push(sym);
+        else out.push(sym.charAt(0) + ' ' + sym.charAt(1));
+      }else{
+        out.push(full);
+      }
+      i += sym.length;
+      continue;
+    }
+    var m2 = /^[a-z]+/.exec(s.substr(i));
+    if(m2){ out.push(m2[0]); i += m2[0].length; continue; }
+    i++;
+  }
+  return out.join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function isFormulaLike(t){
+  if(!t) return false;
+  if(/[=≡→]/.test(t)) return true;
+  if(/\s/.test(t)) return false;
+  if(!/^[A-Za-z0-9\(\)\[\]\+\-\.·^]+$/.test(t)) return false;
+  if(/[a-z]{3,}/.test(t)) return false;
+  if(/[0-9]/.test(t)) return true;
+  return /^[A-Z][a-z]?([A-Z][a-z]?)+$/.test(t);
+}
+
+/* --- 在线真人音源（有道词典发音接口） --- */
+function onlineUrl(text, accent){
+  var t = String(text || '').trim();
+  if(!t) return '';
+  return 'https://dict.youdao.com/dictvoice?type=' + (accent === 'uk' ? 1 : 2) + '&audio=' + encodeURIComponent(t);
+}
+function playOnline(text, cb, volOverride){
+  var url = onlineUrl(text, store.settings.accent || 'us');
+  if(!url){ cb(false); return; }
+  try{
+    if(!curAudio){
+      curAudio = new Audio();
+      curAudio.preload = 'auto';
+    }
+    var a = curAudio;
+    var done = false;
+    function finish(ok){
+      if(done) return; done = true;
+      clearTimeout(timer);
+      a.onplaying = null; a.onerror = null; a.oncanplay = null;
+      cb(ok);
+    }
+    var timer = setTimeout(function(){ try{ a.pause(); }catch(e){} finish(false); }, 4200);
+    a.onerror = function(){ finish(false); };
+    a.onplaying = function(){ finish(true); };
+    a.oncanplay = function(){ /* 交由 onplaying 计时 */ };
+    try{ a.pause(); }catch(e){}
+    a.src = url;
+    a.playbackRate = clampRate(store.settings.rate);
+    a.volume = (volOverride == null) ? (typeof store.settings.vol === 'number' ? store.settings.vol : 1) : volOverride;
+    var pr = a.play();
+    if(pr && typeof pr.catch === 'function'){
+      pr.catch(function(){ finish(false); });
+    }
+  }catch(e){ cb(false); }
+}
+
+/* --- 系统语音 --- */
+function sysSay(text, lang, cb){
+  if(!('speechSynthesis' in window)){ cb(false, 'nosupport'); return; }
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    var isZh = /^(zh|cmn)/i.test(lang || '');
+    var v = isZh ? zhVoice() : bestVoice();
+    if(v) u.voice = v;
+    u.lang = (v && v.lang) || (isZh ? 'zh-CN' : 'en-US');
+    u.rate = clampRate(store.settings.rate);
+    u.pitch = typeof store.settings.pitch === 'number' ? store.settings.pitch : 1;
+    u.volume = typeof store.settings.vol === 'number' ? store.settings.vol : 1;
+    var done = false;
+    function finish(ok, err){ if(done) return; done = true; cb(ok, err); }
+    u.onend = function(){ finish(true); };
+    u.onerror = function(ev){ finish(false, (ev && ev.error) || 'error'); };
+    window.speechSynthesis.speak(u);
+    setTimeout(function(){ finish(true); }, 400);
+  }catch(e){ cb(false, 'exception'); }
+}
+
+/* --- 统一朗读调度 --- */
+function speakText(text, opt){
+  opt = opt || {};
+  text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if(!text) return;
+  var isZh = hasCJK(text);
+  var lang = opt.lang || (isZh ? 'zh-CN' : 'en-US');
+  var src = store.settings.src || 'auto';
+  var done = false;
+
+  function report(ok, engine, msg){
+    if(done) return;
+    done = true;
+    lastVoice = { engine: engine, text: text, at: Date.now() };
+    updateVoiceBadge();
+    if(!ok){
+      if(opt.quiet !== true) toast(msg || '发音失败：没有可用语音，请在设置中切换音源');
+    }
+    if(opt.cb) opt.cb(ok);
+  }
+  function fallbackSystem(reason){
+    sysSay(text, lang, function(ok, err){
+      if(ok) report(true, '系统语音');
+      else{
+        var why = (err === 'nosupport') ? '当前浏览器不支持语音合成' : ('系统语音不可用' + (err && err !== 'error' ? '（' + err + '）' : ''));
+        report(false, '失败', '发音失败：' + why + '，在线真人音源也无法连接。请联网后重试，或检查系统语音包');
+      }
+    });
+  }
+  var cooldown = (onlineState === 'fail') && (Date.now() - onlineFailAt < ONLINE_COOLDOWN);
+  var useOnline = !isZh && src !== 'system' && text.length <= 60 && !(src === 'auto' && cooldown);
+
+  if(useOnline){
+    playOnline(text, function(ok){
+      if(ok){ onlineState = 'ok'; report(true, '在线真人'); return; }
+      onlineState = 'fail'; onlineFailAt = Date.now();
+      if(src === 'online'){
+        sysSay(text, lang, function(ok2, err2){
+          if(ok2) report(true, '系统语音（在线失败已回退）');
+          else report(false, '失败', '在线真人音源连接失败（可能无网络），系统语音也不可用；请在设置中改用系统音源并检查语音包');
+        });
+      }else{
+        fallbackSystem();
+      }
+    });
+  }else{
+    fallbackSystem();
+  }
+}
+function speak(text, lang){ speakText(text, { lang: lang }); }
+
+function speakWord(w){
+  if(w == null) return;
+  var clean = String(w).replace(/[\(\)\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
+  if(!clean) return;
+  if(isFormulaLike(clean)){ speakFormula(clean); return; }
+  speakText(clean, { lang: 'en-US' });
+}
+function speakFormula(f){
+  if(f == null || f === ''){ toast('该词条没有化学式'); return; }
+  var spoken = chemSpoken(f);
+  if(!spoken){ toast('这条化学式暂时无法朗读'); return; }
+  speakText(spoken, { lang: 'en-US' });
+}
+function fmlBtn(f){
+  if(!f) return '';
+  return '<button class="mini" onclick="event.stopPropagation();speakFormula(\'' + String(f).replace(/'/g, "\\'") + '\')" title="朗读化学式">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 9.5a4 4 0 010 5"/></svg></button>';
+}
+function speakZh(zh){
+  if(!zh) return;
+  speakText(String(zh).replace(/[\|｜]/g, ' '), { lang: 'zh-CN', quiet: true });
+  if(store.settings.sayZh && curAudio) { /* 中文固定走系统语音 */ }
+}
+function autoSpeakCard(w, back){
+  if(!w) return;
+  var s = store.settings;
+  if(back){
+    if(s.autoFormula !== false && w.f){ speakFormula(w.f); return; }
+  }
+  if(s.autoSpeak === false) return;
+  speakWord(w.w);
+}
+function sampleSpeak(kind){
+  if(kind === 'formula') speakFormula('H2SO4');
+  else if(kind === 'group') speakFormula('-COOH');
+  else if(kind === 'zh') speakZh('化学式和高分子基团也可以朗读');
+  else speakText('hydrochloric acid', { lang: 'en-US' });
+}
+function diagVoice(){
+  var box = document.getElementById('voiceInfo');
+  var lines = [];
+  if(!('speechSynthesis' in window)) lines.push('系统语音：浏览器不支持');
+  else lines.push('系统语音：' + voiceList.length + ' 个语音包，英文 ' + enVoiceList().length + ' 个');
+  lines.push('在线真人：检测中…');
+  if(box) box.textContent = lines.join('　|　');
+  playOnline('chemistry', function(ok){
+    if(ok){ onlineState = 'ok'; lines[1] = '在线真人：可用（' + (store.settings.accent === 'uk' ? '英式' : '美式') + '）'; }
+    else{ onlineState = 'fail'; onlineFailAt = Date.now(); lines[1] = '在线真人：不可用（将使用系统语音）'; }
+    lines.push('建议：' + (ok ? '自动模式即可获得真人发音' : (enVoiceList().length ? '已回退系统语音，可在语音角色中挑选更自然的美音' : '未检测到英文语音，请联网或安装英文语音包')));
+    if(box) box.textContent = lines.join('　|　');
+  }, 0.02);
+}
+function voiceBoot(){
+  loadVoices();
+  setTimeout(loadVoices, 250);
+  setTimeout(loadVoices, 1000);
+  setTimeout(updateVoiceBadge, 1300);
+  try{
+    if('speechSynthesis' in window && (!window.speechSynthesis.getVoices() || !window.speechSynthesis.getVoices().length)){
+      var kick = new SpeechSynthesisUtterance(' ');
+      kick.volume = 0;
+      window.speechSynthesis.speak(kick);
+      setTimeout(loadVoices, 350);
+    }
+  }catch(e){}
+  document.addEventListener('pointerdown', function warm(){
+    try{ if('speechSynthesis' in window) window.speechSynthesis.getVoices(); }catch(e){}
+    document.removeEventListener('pointerdown', warm);
+  });
+}
+
+/* ---------- 存储 ---------- */
+function load(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){
+      var o = JSON.parse(raw);
+      if(o && typeof o === 'object'){
+        store.settings = Object.assign(store.settings, o.settings||{});
+        store.srs = o.srs||{};
+        store.stats = o.stats||{};
+        store.custom = o.custom||[];
+      }
+    }
+  }catch(e){ console.warn('读取本地数据失败', e); }
+  voiceOn = store.settings.autoSpeak !== false;
+}
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(store)); }
+  catch(e){ toast('本地存储写入失败（可能是隐私模式）'); }
+}
+
+/* ---------- 词库构建 ---------- */
+function parseLines(text){
+  var arr = [];
+  text.split(/\r?\n/).forEach(function(line){
+    line = line.trim();
+    if(!line || line.charAt(0)==='#') return;
+    var p = line.split('|');
+    if(p.length < 2) return;
+    var w = (p[0]||'').trim(), zh = (p[1]||'').trim();
+    if(!w || !zh) return;
+    arr.push({ w:w, zh:zh, f:(p[2]||'').trim(), cat:(p[3]||'未分类').trim(), note:(p[4]||'').trim() });
+  });
+  return arr;
+}
+function buildWords(){
+  var raw = '';
+  var node = $('builtin-data');
+  if(node) raw = node.textContent || '';
+  var base = parseLines(raw);
+  var all = base.concat(store.custom || []);
+  var seen = {};
+  WORDS = [];
+  all.forEach(function(it, i){
+    var key = it.w.toLowerCase()+'::'+(it.zh||'');
+    if(seen[key]) return;
+    seen[key] = 1;
+    WORDS.push({ id:i, w:it.w, zh:it.zh, f:it.f, cat:it.cat, note:it.note });
+  });
+  WORDS.forEach(function(w,i){ w.idx = i; });
+  try{ buildFormulaSayIndex(); }catch(e){}
+}
+
+/* ---------- SRS（艾宾浩斯 / SM-2 简化） ---------- */
+var EBB = [0, 1, 2, 4, 8, 15, 30, 60, 120, 240]; // 复习阶梯（天）
+function srsOf(w){
+  var k = w.w.toLowerCase();
+  if(!store.srs[k]) store.srs[k] = { ef:2.5, rep:0, ivl:0, due:0, lapses:0, seen:0, ok:0 };
+  return store.srs[k];
+}
+function isDue(w){
+  var s = store.srs[w.w.toLowerCase()];
+  if(!s) return false;
+  return s.due <= Date.now();
+}
+function dueCount(){
+  var n = 0;
+  pool.forEach(function(w){ if(isDue(w)) n++; });
+  return n;
+}
+function newCount(){
+  var n = 0;
+  pool.forEach(function(w){ if(!store.srs[w.w.toLowerCase()]) n++; });
+  return n;
+}
+function grade(w, q){
+  // q: 0=忘了 1=模糊 2=记得 3=简单
+  var s = srsOf(w);
+  s.seen++;
+  var now = Date.now();
+  if(q === 0){
+    s.rep = 0; s.ivl = 0; s.lapses++;
+    s.ef = Math.max(1.3, s.ef - 0.2);
+    s.due = now + 10*60*1000; // 10 分钟后重来
+  }else{
+    s.ok++;
+    s.rep++;
+    if(q === 1) s.ef = Math.max(1.3, s.ef - 0.15);
+    if(q === 3) s.ef = Math.min(3.0, s.ef + 0.12);
+    if(s.rep === 1) s.ivl = 1;
+    else if(s.rep === 2) s.ivl = 2;
+    else s.ivl = Math.round(Math.max(1, s.ivl) * s.ef);
+    if(EBB.indexOf(s.ivl) < 0 && s.ivl > 1){ s.ivl = Math.max(1, s.ivl); }
+    s.due = now + s.ivl*86400000;
+    if(q === 3) s.due = now + Math.round(s.ivl*1.3)*86400000;
+  }
+  var dk = todayKey();
+  if(!store.stats[dk]) store.stats[dk] = {learned:0, reviewed:0, right:0, total:0};
+  var st = store.stats[dk];
+  if(s.rep === 1) st.learned++; else st.reviewed++;
+  st.total++;
+  if(q > 0) st.right++;
+  save();
+}
+function maturity(w){
+  var s = store.srs[w.w.toLowerCase()];
+  if(!s) return 0;              // 新词
+  if(s.ivl >= 21) return 3;     // 长期掌握
+  if(s.ivl >= 4) return 2;      // 复习中
+  return 1;                     // 学习中
+}
+
+/* ---------- 分类与概览 ---------- */
+function cats(){
+  var m = {};
+  WORDS.forEach(function(w){ m[w.cat] = (m[w.cat]||0)+1; });
+  return Object.keys(m).sort(function(a,b){ return m[b]-m[a]; });
+}
+function applyCat(){
+  pool = (curCat==='all') ? WORDS.slice() : WORDS.filter(function(w){ return w.cat===curCat; });
+  if(!pool.length) pool = WORDS.slice();
+}
+function renderCats(){
+  var el = $('catbar'); if(!el) return;
+  var list = cats();
+  var html = '<button class="cat '+(curCat==='all'?'on':'')+'" onclick="setCat(\'all\')">全部 '+WORDS.length+'</button>';
+  list.forEach(function(c){
+    var n = WORDS.filter(function(w){ return w.cat===c; }).length;
+    html += '<button class="cat '+(curCat===c?'on':'')+'" onclick="setCat(\''+c.replace(/'/g,"\\'")+'\')">'+esc(c)+' '+n+'</button>';
+  });
+  el.innerHTML = html;
+}
+function setCat(c){
+  curCat = c; applyCat(); renderCats(); renderChip();
+  queue = []; qpos = 0;
+  if(mode==='card') startCard(); else if(mode==='quiz') startQuiz(); else startSpell();
+}
+function renderChip(){
+  var d = dueCount(), n = newCount();
+  var st = store.stats[todayKey()] || {learned:0, reviewed:0, right:0, total:0};
+  $('chipbar').innerHTML =
+    '<span class="chip">待复习 <b>'+d+'</b></span>'+
+    '<span class="chip">生词 <b>'+n+'</b></span>'+
+    '<span class="chip">今日已学 <b>'+((st.learned||0)+(st.reviewed||0))+'</b></span>'+
+    '<span class="chip">当前范围 <b>'+pool.length+'</b></span>';
+}
+
+/* ---------- 刷词卡 ---------- */
+function startCard(){
+  applyCat();
+  var dueList = pool.filter(isDue);
+  var newList = pool.filter(function(w){ return !store.srs[w.w.toLowerCase()]; });
+  var rest = pool.filter(function(w){ return !isDue(w) && store.srs[w.w.toLowerCase()]; });
+  queue = dueList.concat(pick(newList, Math.max(0, store.settings.dailyNew|0 || 20))).concat(shuffle(rest));
+  if(!queue.length) queue = shuffle(pool);
+  qpos = 0; flipped = false;
+  session = {right:0, wrong:0, total:0};
+  renderCard();
+}
+function renderCard(){
+  var box = $('stageCard');
+  if(!queue.length){ box.innerHTML = '<div class="empty">当前范围没有单词</div>'; return; }
+  var w = queue[qpos % queue.length];
+  var s = store.srs[w.w.toLowerCase()];
+  var badge = !s ? '新词' : (s.ivl>=21 ? '已掌握' : '复习');
+  var html = ''+
+  '<div class="progline"><span>'+(qpos+1)+' / '+queue.length+'</span><div class="bar"><i style="width:'+Math.min(100,Math.round((qpos/queue.length)*100))+'%"></i></div><span>'+badge+'</span></div>'+
+  '<div class="flash" id="flashCard" onclick="flipCard()">'+
+    '<button class="speak" onclick="event.stopPropagation();speakWord(\''+w.w.replace(/'/g,"\\'")+'\')" title="发音">'+
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>'+
+    '<span class="cat-tag">'+esc(w.cat)+'</span>';
+  if(!flipped){
+    html += '<div class="word">'+esc(w.w)+'</div>';
+    if(w.f) html += '<div class="fml">'+fml(w.f)+fmlBtn(w.f)+'</div>';
+    html += '<div class="hint">轻点卡片显示中文释义</div>';
+  }else{
+    html += '<div class="zh">'+esc(w.zh)+'</div>';
+    if(w.f) html += '<div class="fml">'+fml(w.f)+fmlBtn(w.f)+'</div>';
+    html += '<div class="word" style="font-size:17px;font-weight:600;color:var(--dim)">'+esc(w.w)+'</div>';
+    if(w.note) html += '<div class="note">'+esc(w.note)+'</div>';
+    if(s && s.due){ html += '<div class="hint">下次复习：'+new Date(s.due).toLocaleString('zh-CN',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})+'</div>'; }
+  }
+  html += '</div>';
+  if(flipped){
+    html += '<div class="gradebar">'+
+      '<button class="btn btn-bad" onclick="gradeCard(0)">忘了<small>10 分钟后再来</small></button>'+
+      '<button class="btn btn-warn" onclick="gradeCard(1)">模糊<small>间隔缩短</small></button>'+
+      '<button class="btn btn-ghost" onclick="gradeCard(2)">记得<small>正常间隔</small></button>'+
+      '<button class="btn btn-primary" onclick="gradeCard(3)">简单<small>间隔加长</small></button>'+
+    '</div>';
+  }else{
+    html += '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="flipCard()">显示释义</button>'+
+    '<button class="btn btn-ghost" style="max-width:96px" onclick="nextCard(1)">跳过</button></div>';
+  }
+  box.innerHTML = html;
+  if(!flipped) autoSpeakCard(w, false);
+}
+function flipCard(){
+  flipped = !flipped;
+  renderCard();
+  if(flipped){
+    var w2 = queue[qpos % queue.length];
+    setTimeout(function(){
+      autoSpeakCard(w2, true);
+      if(store.settings.sayZh && w2 && w2.zh){
+        setTimeout(function(){ speakZh(w2.zh); }, (store.settings.autoFormula !== false && w2.f) ? 1600 : 1000);
+      }
+    }, 60);
+  }
+}
+function gradeCard(q){
+  var w = queue[qpos % queue.length];
+  grade(w, q);
+  if(q === 0){ queue.push(w); }  // 忘了的词本轮末尾重现
+  qpos++; flipped = false;
+  renderChip();
+  if(qpos >= queue.length) qpos = 0;
+  renderCard();
+}
+function nextCard(){ qpos++; flipped = false; if(qpos >= queue.length) qpos = 0; renderCard(); }
+
+/* ---------- 选择题 ---------- */
+var quiz = null;
+function startQuiz(){
+  applyCat();
+  quiz = { total:0, right:0, wrong:0, q:null };
+  renderQuiz();
+}
+function buildQuiz(){
+  var w = queue.length && Math.random() < 0.35 ? queue[Math.floor(Math.random()*queue.length)] : pool[Math.floor(Math.random()*pool.length)];
+  var kind = Math.floor(Math.random()*3); // 0 英→中 1 中→英 2 化学式→名
+  if(kind === 2 && !w.f) kind = 0;
+  var others = pick(pool.filter(function(x){ return x.w !== w.w; }), 12);
+  var optPool = others.length >= 3 ? others : pick(WORDS.filter(function(x){ return x.w!==w.w; }), 12);
+  var key = (kind===1) ? 'w' : 'zh';
+  var opts = [w];
+  var i = 0;
+  while(opts.length < 4 && i < optPool.length){
+    var o = optPool[i++];
+    if(!opts.some(function(x){ return x[key] === o[key]; })) opts.push(o);
+  }
+  quiz.q = { w:w, kind:kind, opts:shuffle(opts), picked:null };
+  return quiz.q;
+}
+function renderQuiz(){
+  var box = $('stageQuiz');
+  if(!pool.length){ box.innerHTML='<div class="empty">当前范围没有单词</div>'; return; }
+  var q = quiz.q || buildQuiz();
+  var w = q.w;
+  var head = '';
+  if(q.kind === 0){
+    head = '<div class="qtag">选出正确的中文释义</div><div class="qtext">'+esc(w.w)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'');
+  }else if(q.kind === 1){
+    head = '<div class="qtag">选出对应的英文</div><div class="qtext">'+esc(w.zh)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'');
+  }else{
+    head = '<div class="qtag">这个化学式/基团是</div><div class="qfml" style="font-size:26px">'+fml(w.f)+'</div>';
+  }
+  var html = '<div class="qhead"><span>答对 '+quiz.right+' · 答错 '+quiz.wrong+'</span><span>共 '+quiz.total+' 题</span></div>'+
+    '<div class="qbox">'+head+'</div><div class="opts">';
+  var keys = ['A','B','C','D'];
+  q.opts.forEach(function(o, i){
+    var txt = (q.kind===1) ? o.w : o.zh;
+    var cls = 'opt';
+    if(q.picked){
+      if(o.w === w.w && o.zh === w.zh) cls += ' right';
+      else if(o.w === q.picked.w && o.zh === q.picked.zh) cls += ' wrong';
+    }
+    html += '<button class="'+cls+'" onclick="pickOpt('+i+')"><span class="k">'+keys[i]+'</span><span>'+esc(txt)+'</span></button>';
+  });
+  html += '</div>';
+  if(q.picked){
+    var ok = q.picked.w === w.w && q.picked.zh === w.zh;
+    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'回答正确':'正确答案：'+esc(w.zh)+' / '+esc(w.w))+
+      (w.f?' <span class="fml">'+fml(w.f)+'</span>':'')+(w.note?'<br><span style="color:var(--dim)">'+esc(w.note)+'</span>':'')+'</div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextQuiz()">下一题</button></div>';
+  }
+  box.innerHTML = html;
+}
+function pickOpt(i){
+  if(!quiz.q || quiz.q.picked) return;
+  var q = quiz.q, w = q.w;
+  q.picked = q.opts[i];
+  var ok = q.picked.w === w.w && q.picked.zh === w.zh;
+  quiz.total++;
+  if(ok){ quiz.right++; grade(w, 2); } else { quiz.wrong++; grade(w, 0); }
+  renderChip();
+  renderQuiz();
+}
+function nextQuiz(){ quiz.q = null; renderQuiz(); }
+
+/* ---------- 拼写测验 ---------- */
+var spell = null;
+function startSpell(){
+  applyCat();
+  spell = { total:0, right:0, wrong:0, cur:null };
+  renderSpell();
+}
+function buildSpell(){
+  var w = pool[Math.floor(Math.random()*pool.length)];
+  spell.cur = { w:w, checked:false, val:'' };
+  return spell.cur;
+}
+function renderSpell(){
+  var box = $('stageSpell');
+  if(!spell) startSpell();
+  if(!pool.length){ box.innerHTML='<div class="empty">当前范围没有单词</div>'; return; }
+  var c = spell.cur || buildSpell();
+  var w = c.w;
+  var html = '<div class="qhead"><span>拼写正确 '+spell.right+' · 错误 '+spell.wrong+'</span><span>共 '+spell.total+' 题</span></div>'+
+    '<div class="spellbox">'+
+      '<div class="meta">'+esc(w.cat)+'</div>'+
+      '<div class="zh">'+esc(w.zh)+'</div>'+
+      (w.f?'<div class="fml">'+fml(w.f)+fmlBtn(w.f)+'</div>':'')+
+      (w.note?'<div class="meta" style="letter-spacing:0">'+esc(w.note)+'</div>':'')+
+      '<div class="meta">提示：首字母 '+esc(w.w.charAt(0))+' · 共 '+w.w.replace(/[^A-Za-z]/g,'').length+' 个字母</div>'+
+    '</div>';
+  if(!c.checked){
+    html += '<div style="margin-top:12px"><input type="text" id="spellInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="输入英文或化学名" value="'+esc(c.val)+'" onkeydown="if(event.key===\'Enter\')checkSpell()"></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-block" onclick="checkSpell()">提交</button>'+
+      '<button class="btn btn-ghost" style="max-width:84px" onclick="speakWord(\''+w.w.replace(/'/g,"\\'")+'\')">听音</button>'+
+      '<button class="btn btn-ghost" style="max-width:84px" onclick="hintSpell()">提示</button></div>';
+  }else{
+    var ok = c.ok;
+    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'拼写正确':'正确拼写：<b>'+esc(w.w)+'</b>')+
+      '<br><span style="color:var(--dim)">'+esc(w.zh)+(w.f?' · <span class="fml">'+fml(w.f)+'</span>':'')+'</span></div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextSpell()">下一个</button></div>';
+  }
+  box.innerHTML = html;
+  var inp = $('spellInput'); if(inp) { inp.focus(); }
+}
+function norm(s){ return String(s||'').toLowerCase().replace(/[\s\-_,·]/g,''); }
+function checkSpell(){
+  var inp = $('spellInput'); if(!inp || !spell.cur || spell.cur.checked) return;
+  var v = inp.value;
+  var w = spell.cur.w;
+  var ok = norm(v) === norm(w.w);
+  spell.cur.checked = true; spell.cur.ok = ok; spell.cur.val = v;
+  spell.total++;
+  if(ok){ spell.right++; grade(w, 2); } else { spell.wrong++; grade(w, 0); }
+  renderChip();
+  renderSpell();
+}
+function hintSpell(){
+  var c = spell.cur; if(!c) return;
+  var w = c.w.w;
+  var show = w.split('').map(function(ch, i){ return i < 2 ? ch : '_'; }).join(' ');
+  toast('提示：'+show);
+}
+function nextSpell(){ spell.cur = null; renderSpell(); }
+
+/* ---------- 复习（艾宾浩斯） ---------- */
+var revQueue = [], revPos = 0;
+function tierStats(){
+  var t = [0,0,0,0], label = ['新词','学习中','复习中','已掌握'];
+  pool.forEach(function(w){ t[maturity(w)]++; });
+  return { counts:t, label:label };
+}
+function renderReview(){
+  var box = $('reviewStage');
+  var d = dueCount(), n = newCount();
+  var t = tierStats();
+  var tot = Math.max(1, pool.length);
+  var rows = t.label.map(function(l, i){
+    var c = t.counts[i];
+    return '<div class="trow"><span class="tn">'+l+'</span><div class="tb"><i style="width:'+Math.round(c/tot*100)+'%"></i></div><span class="tv">'+c+'</span></div>';
+  }).join('');
+  // 未来 7 天到期分布
+  var future = [];
+  for(var k=0;k<7;k++){
+    var day0 = new Date(); day0.setHours(0,0,0,0);
+    var s = day0.getTime() + k*86400000, e = s + 86400000;
+    var c = 0;
+    pool.forEach(function(w){
+      var x = store.srs[w.w.toLowerCase()];
+      if(x && x.due >= s && x.due < e) c++;
+    });
+    future.push({d:new Date(s), c:c});
+  }
+  var fmx = Math.max.apply(null, future.map(function(f){ return f.c; }).concat([1]));
+  var frows = future.map(function(f){
+    return '<div class="trow"><span class="tn">'+(f.d.getMonth()+1)+'/'+f.d.getDate()+'</span><div class="tb"><i style="width:'+Math.round(f.c/fmx*100)+'%;background:linear-gradient(90deg,var(--warn),var(--acc))"></i></div><span class="tv">'+f.c+'</span></div>';
+  }).join('');
+  var st = store.stats[todayKey()] || {learned:0, reviewed:0, right:0, total:0};
+  var acc = st.total ? Math.round(st.right/st.total*100) : 0;
+  var html = ''+
+  '<div class="panel">'+
+    '<h3>今日复习</h3>'+
+    '<div class="grid4">'+
+      '<div class="stat w"><b>'+d+'</b><span>待复习</span></div>'+
+      '<div class="stat b"><b>'+n+'</b><span>未学新词</span></div>'+
+      '<div class="stat g"><b>'+((st.learned||0)+(st.reviewed||0))+'</b><span>今日已练</span></div>'+
+      '<div class="stat"><b>'+acc+'%</b><span>今日正确率</span></div>'+
+    '</div>'+
+    '<div style="margin-top:14px"><button class="btn btn-primary btn-block" onclick="startReview()">'+(d>0?('开始复习 '+d+' 个到期单词'):'暂无到期，开始自由复习')+'</button></div>'+
+    '<div class="hint2">复习节奏：忘了 → 10 分钟重现；记得 → 按 1、2、4、8、15、30、60、120、240 天的艾宾浩斯阶梯自动排期，答得越顺间隔越长。</div>'+
+  '</div>'+
+  '<div class="panel"><h3>掌握程度分布</h3><div class="tierbar">'+rows+'</div></div>'+
+  '<div class="panel"><h3>未来 7 天到期量</h3><div class="tierbar">'+frows+'</div>'+
+    '<div class="hint2">柱形代表当天需要复习的单词数量，可提前一天做，避免堆积。</div></div>'+
+  '<div id="revStage"></div>';
+  box.innerHTML = html;
+}
+function startReview(){
+  applyCat();
+  var due = pool.filter(isDue).sort(function(a,b){
+    return (store.srs[a.w.toLowerCase()].due) - (store.srs[b.w.toLowerCase()].due);
+  });
+  var news = pick(pool.filter(function(w){ return !store.srs[w.w.toLowerCase()]; }), 10);
+  revQueue = due.length ? due : shuffle(pool).slice(0, 20);
+  if(due.length && news.length) revQueue = revQueue.concat(news);
+  revPos = 0;
+  session = {right:0, wrong:0, total:0};
+  renderRevCard();
+}
+function renderRevCard(){
+  var box = $('revStage');
+  if(!revQueue.length){ renderReview(); return; }
+  if(revPos >= revQueue.length){
+    box.innerHTML = '<div class="panel center"><h3 style="justify-content:center">本轮复习完成</h3>'+
+      '<div class="big" style="color:var(--acc)">'+session.right+' / '+session.total+'</div>'+
+      '<div class="muted" style="margin:8px 0 16px">答对率 '+(session.total?Math.round(session.right/session.total*100):0)+'%，错词已自动安排重新学习</div>'+
+      '<button class="btn btn-primary btn-block" onclick="renderReview()">返回复习概览</button></div>';
+    renderChip();
+    return;
+  }
+  var w = revQueue[revPos];
+  var s = store.srs[w.w.toLowerCase()];
+  var html = '<div class="panel">'+
+    '<div class="progline"><span>复习 '+(revPos+1)+' / '+revQueue.length+'</span><div class="bar"><i style="width:'+Math.round(revPos/revQueue.length*100)+'%"></i></div><span>'+(!s?'新词':(s.ivl+' 天'))+'</span></div>'+
+    '<div class="flash" onclick="revFlip()">'+
+      '<button class="speak" onclick="event.stopPropagation();speakWord(\''+w.w.replace(/'/g,"\\'")+'\')">'+
+      '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M16 9a4 4 0 010 6"/></svg></button>'+
+      '<span class="cat-tag">'+esc(w.cat)+'</span>'+
+      (revFlipState ?
+        '<div class="zh">'+esc(w.zh)+'</div>'+(w.f?'<div class="fml">'+fml(w.f)+fmlBtn(w.f)+'</div>':'')+
+        '<div class="word" style="font-size:17px;color:var(--dim);font-weight:600">'+esc(w.w)+'</div>'+
+        (w.note?'<div class="note">'+esc(w.note)+'</div>':'')
+        :
+        '<div class="word">'+esc(w.w)+'</div>'+(w.f?'<div class="fml">'+fml(w.f)+fmlBtn(w.f)+'</div>':'')+
+        '<div class="hint">先回忆，再轻点卡片核对</div>')+
+    '</div>';
+  if(revFlipState){
+    html += '<div class="gradebar">'+
+      '<button class="btn btn-bad" onclick="revGrade(0)">忘了<small>重学</small></button>'+
+      '<button class="btn btn-warn" onclick="revGrade(1)">模糊<small>缩短</small></button>'+
+      '<button class="btn btn-ghost" onclick="revGrade(2)">记得<small>正常</small></button>'+
+      '<button class="btn btn-primary" onclick="revGrade(3)">简单<small>延长</small></button>'+
+    '</div>';
+  }else{
+    html += '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="revFlip()">核对答案</button></div>';
+  }
+  html += '</div>';
+  box.innerHTML = html;
+  if(!revFlipState && store.settings.autoSpeak !== false) speakWord(w.w);
+}
+var revFlipState = false;
+function revFlip(){ revFlipState = !revFlipState; renderRevCard(); }
+function revGrade(q){
+  var w = revQueue[revPos];
+  grade(w, q);
+  session.total++; if(q > 0) session.right++;
+  if(q === 0) revQueue.push(w);
+  revPos++;
+  revFlipState = false;
+  renderRevCard();
+}
+
+/* ---------- 单词量测试 ---------- */
+var tst = null;
+function diffScore(w){
+  var letters = w.w.replace(/[^A-Za-z]/g,'').length;
+  var extra = (w.w.match(/[\-\(\)0-9,]/g)||[]).length;
+  var zhLen = w.zh.length;
+  return letters + extra*1.5 + (w.f?4:0) + Math.min(6, zhLen/3);
+}
+function renderTest(){
+  var box = $('testStage');
+  if(tst && tst.state === 'run'){ renderTestQ(); return; }
+  if(tst && tst.state === 'done'){ renderTestResult(); return; }
+  var total = WORDS.length;
+  box.innerHTML = '<div class="panel">'+
+    '<h3>单词量自测</h3>'+
+    '<div class="muted">从内置 + 自建词库（共 '+total+' 条）中按难度分层抽取题目，覆盖无机化学、有机化学与化学式基团。共分 5 个难度层，每层 5 题，答完给出词汇量估算与分层正确率。</div>'+
+    '<div class="grid2" style="margin-top:14px">'+
+      '<div class="stat b"><b>25</b><span>题目数</span></div>'+
+      '<div class="stat g"><b>5</b><span>难度层</span></div>'+
+    '</div>'+
+    '<div style="margin-top:16px"><button class="btn btn-primary btn-block" onclick="startTest()">开始测试</button></div>'+
+    '<div class="hint2">估算逻辑：把词库按难度排序切成 5 层，用每层正确率 × 该层词数求和，得到掌握词汇量。样本量小，结果仅供参考。</div>'+
+  '</div>';
+}
+function startTest(){
+  var sorted = WORDS.slice().sort(function(a,b){ return diffScore(a)-diffScore(b); });
+  var per = Math.ceil(sorted.length/5);
+  var tiers = [];
+  for(var i=0;i<5;i++) tiers.push(sorted.slice(i*per, (i+1)*per));
+  var qs = [];
+  tiers.forEach(function(t, ti){
+    pick(t, Math.min(5, t.length)).forEach(function(w){ qs.push({w:w, tier:ti, picked:null}); });
+  });
+  tst = { state:'run', qs:qs, i:0, tiers:tiers, per:per };
+  renderTestQ();
+}
+function renderTestQ(){
+  var box = $('testStage');
+  var q = tst.qs[tst.i];
+  if(!q){ tst.state='done'; renderTestResult(); return; }
+  var w = q.w;
+  var opts = [w];
+  var cand = pick(WORDS.filter(function(x){ return x.w!==w.w; }), 16);
+  var i2 = 0;
+  while(opts.length < 4 && i2 < cand.length){
+    var o = cand[i2++];
+    if(!opts.some(function(x){ return x.zh===o.zh; })) opts.push(o);
+  }
+  opts = shuffle(opts);
+  tst.curOpts = opts;
+  var html = '<div class="qhead"><span>第 '+(tst.i+1)+' / '+tst.qs.length+' 题</span><span>难度层 '+(q.tier+1)+'/5</span></div>'+
+    '<div class="qbox"><div class="qtag">选出正确释义</div><div class="qtext">'+esc(w.w)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'')+'</div><div class="opts">';
+  opts.forEach(function(o, i){
+    var cls = 'opt';
+    if(q.picked){
+      if(o.zh === w.zh) cls += ' right';
+      else if(o.zh === q.picked.zh) cls += ' wrong';
+    }
+    html += '<button class="'+cls+'" onclick="pickTest('+i+')"><span class="k">'+['A','B','C','D'][i]+'</span><span>'+esc(o.zh)+'</span></button>';
+  });
+  html += '</div>';
+  if(q.picked){
+    var ok = q.picked.zh === w.zh;
+    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'正确':('正确答案：'+esc(w.zh)))+'</div>'+
+      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextTestQ()">下一题</button></div>';
+  }
+  box.innerHTML = html;
+}
+function pickTest(i){
+  var q = tst.qs[tst.i];
+  if(q.picked) return;
+  var opts = tst.curOpts || [];
+  var chosen = opts[i] || { zh:'' };
+  var w = q.w;
+  q.picked = chosen;
+  var ok = chosen.zh === w.zh;
+  if(ok){ grade(w, 2); } else { grade(w, 0); }
+  renderTestQ();
+}
+function nextTestQ(){ tst.i++; if(tst.i >= tst.qs.length){ tst.state='done'; renderTestResult(); } else renderTestQ(); }
+function renderTestResult(){
+  var box = $('testStage');
+  var tierHit = [0,0,0,0,0], tierTot = [0,0,0,0,0];
+  tst.qs.forEach(function(q){
+    tierTot[q.tier]++;
+    if(q.picked && q.picked.zh === q.w.zh) tierHit[q.tier]++;
+  });
+  var est = 0;
+  for(var i=0;i<5;i++){
+    var size = tst.tiers[i].length;
+    var rate = tierTot[i] ? tierHit[i]/tierTot[i] : 0;
+    est += size*rate;
+  }
+  var allRight = tierHit.reduce(function(a,b){ return a+b; },0);
+  var html = '<div class="panel center"><h3 style="justify-content:space-between">测试结果 <span class="badge">仅供参考</span></h3>'+
+    '<div class="big" style="color:var(--acc)">'+Math.round(est)+'</div>'+
+    '<div class="muted">估算已掌握词条数（词库总量 '+WORDS.length+'）</div>'+
+    '<div class="grid2" style="margin-top:14px">'+
+      '<div class="stat g"><b>'+allRight+'/'+tst.qs.length+'</b><span>答对题数</span></div>'+
+      '<div class="stat b"><b>'+Math.round(allRight/Math.max(1,tst.qs.length)*100)+'%</b><span>总体正确率</span></div>'+
+    '</div></div>';
+  html += '<div class="panel"><h3>分层正确率</h3><div class="tierbar">';
+  for(var j=0;j<5;j++){
+    var r = tierTot[j] ? Math.round(tierHit[j]/tierTot[j]*100) : 0;
+    html += '<div class="trow"><span class="tn">第 '+(j+1)+' 层</span><div class="tb"><i style="width:'+r+'%"></i></div><span class="tv">'+r+'%（'+tierHit[j]+'/'+tierTot[j]+'）</span></div>';
+  }
+  html += '</div><div class="hint2">低层全对、高层全错，说明基础扎实但长词与专业命名法还需要补；建议用「刷词卡」按「有机-基团」「无机-酸」等分类专项攻克。</div></div>';
+  html += '<div class="panel"><div class="row"><button class="btn btn-primary" onclick="tst=null;renderTest()">再测一次</button>'+
+    '<button class="btn btn-ghost" onclick="switchTab(\'review\')">去复习错词</button></div></div>';
+  box.innerHTML = html;
+}
+
+/* ---------- 词库管理 ---------- */
+var libFilter = '';
+function renderLib(){
+  var box = $('libStage');
+  var st = store.stats[todayKey()] || {learned:0, reviewed:0, right:0, total:0};
+  var totalDays = Object.keys(store.stats).length;
+  var learnedN = 0, matureN = 0;
+  pool.forEach(function(w){ var s = store.srs[w.w.toLowerCase()]; if(s){ learnedN++; if(s.ivl>=21) matureN++; } });
+  var list = WORDS.filter(function(w){
+    if(!libFilter) return true;
+    var q = libFilter.toLowerCase();
+    return (w.w+' '+w.zh+' '+(w.f||'')+' '+w.cat+' '+(w.note||'')).toLowerCase().indexOf(q) >= 0;
+  });
+  var html = '<div class="panel"><h3>词库概览</h3>'+
+    '<div class="grid4">'+
+      '<div class="stat b"><b>'+WORDS.length+'</b><span>词条总数</span></div>'+
+      '<div class="stat g"><b>'+learnedN+'</b><span>已开始学习</span></div>'+
+      '<div class="stat"><b>'+matureN+'</b><span>长期掌握</span></div>'+
+      '<div class="stat w"><b>'+totalDays+'</b><span>打卡天数</span></div>'+
+    '</div>'+
+    '<div class="rows" style="margin-top:14px">'+
+      '<div class="kv"><span>今日新学</span><span>'+(st.learned||0)+'</span></div>'+
+      '<div class="kv"><span>今日复习</span><span>'+(st.reviewed||0)+'</span></div>'+
+      '<div class="kv"><span>今日正确率</span><span>'+(st.total?Math.round(st.right/st.total*100)+'%':'—')+'</span></div>'+
+      '<div class="kv"><span>自建词条</span><span>'+(store.custom||[]).length+'</span></div>'+
+    '</div></div>';
+  html += '<div class="panel"><h3>导入 / 导出</h3>'+
+    '<div class="row"><button class="btn btn-primary" onclick="openImport()">导入词表</button>'+
+    '<button class="btn btn-ghost" onclick="exportJSON()">导出 JSON</button></div>'+
+    '<div class="row" style="margin-top:10px"><button class="btn btn-ghost" onclick="exportCSV()">导出 CSV</button>'+
+    '<button class="btn btn-bad" onclick="resetAll()">清空进度</button></div>'+
+    '<div class="hint2">支持 CSV（word,中文,化学式,分类,备注）与 JSON（[{word,zh,formula,cat,note}]），也支持「英文|中文|化学式|分类」竖线格式。导入的词合并进当前词库，不会覆盖内置内容。</div></div>';
+  html += '<div class="panel"><h3>词条浏览 <span class="badge">'+list.length+'</span></h3>'+
+    '<input type="search" placeholder="搜索英文 / 中文 / 化学式 / 分类" value="'+esc(libFilter)+'" oninput="libFilter=this.value;renderLib();">'+
+    '<div class="wlist" style="margin-top:12px">';
+  if(!list.length) html += '<div class="empty">没有匹配的词条</div>';
+  list.slice(0, 400).forEach(function(w){
+    var s = store.srs[w.w.toLowerCase()];
+    var cls = !s ? 'new' : (s.due <= Date.now() ? 'due' : (s.ivl>=21?'learned':''));
+    html += '<div class="witem" onclick="showWord('+w.idx+')"><span class="dot '+cls+'"></span>'+
+      '<span class="wtxt"><span class="w1">'+esc(w.w)+'</span><span class="w2">'+esc(w.zh)+(w.note?' · '+esc(w.note):'')+'</span></span>'+
+      (w.f?'<span class="wf">'+fml(w.f)+'</span>':'')+'</div>';
+  });
+  if(list.length > 400) html += '<div class="empty">仅显示前 400 条，可用搜索缩小范围</div>';
+  html += '</div></div>';
+  box.innerHTML = html;
+}
+function showWord(idx){
+  var w = WORDS[idx]; if(!w) return;
+  var s = store.srs[w.w.toLowerCase()];
+  var html = '<h4><span>'+esc(w.w)+'</span><button class="x" onclick="closeModal()">×</button></h4>'+
+    '<div class="panel" style="box-shadow:none;background:var(--panel2)">'+
+      '<div style="font-size:22px;font-weight:700">'+esc(w.zh)+'</div>'+
+      (w.f?'<div style="font-family:Consolas,monospace;font-size:20px;color:var(--acc2);margin-top:6px">'+fml(w.f)+fmlBtn(w.f)+'</div>':'')+
+      '<div class="muted" style="margin-top:8px">分类：'+esc(w.cat)+(w.note?' · '+esc(w.note):'')+'</div>'+
+    '</div>'+
+    '<div class="rows" style="margin-top:12px">'+
+      '<div class="kv"><span>学习状态</span><span>'+(!s?'未学习':(s.ivl>=21?'长期掌握':'复习中'))+'</span></div>'+
+      '<div class="kv"><span>当前间隔</span><span>'+(s?(s.ivl||0)+' 天':'—')+'</span></div>'+
+      '<div class="kv"><span>下次复习</span><span>'+(s&&s.due?new Date(s.due).toLocaleString('zh-CN'):'—')+'</span></div>'+
+      '<div class="kv"><span>答题次数 / 正确</span><span>'+(s?((s.seen||0)+' / '+(s.ok||0)):'0 / 0')+'</span></div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:14px"><button class="btn btn-blue" onclick="speakWord(\''+w.w.replace(/'/g,"\\'")+'\')">发音</button>'+
+    (w.f?'<button class="btn btn-ghost" onclick="speakFormula(\''+w.f.replace(/'/g,"\\'")+'\')">读化学式</button>':'')+
+    '<button class="btn btn-ghost" onclick="markLearned('+idx+')">标记已掌握</button></div>';
+  openModal(html);
+}
+function markLearned(idx){
+  var w = WORDS[idx]; if(!w) return;
+  var s = srsOf(w);
+  s.ivl = 30; s.rep = 3; s.due = Date.now() + 30*86400000;
+  save(); closeModal(); renderLib(); renderChip(); toast('已标记为掌握');
+}
+
+/* ---------- 导入 / 导出 ---------- */
+function openImport(){
+  var html = '<h4><span>导入自定义词表</span><button class="x" onclick="closeModal()">×</button></h4>'+
+    '<div class="field"><label>选择文件（.csv / .txt / .json）</label>'+
+      '<input type="file" id="impFile" accept=".csv,.txt,.json,text/csv,application/json" onchange="readImpFile(this)"></div>'+
+    '<div class="field"><label>或直接粘贴内容</label>'+
+      '<textarea id="impText" placeholder="每行一条，示例：&#10;periodic table,元素周期表,,无机-术语&#10;hydrochloric acid,盐酸,HCl,无机-酸&#10;或 JSON：[{&quot;word&quot;:&quot;phenol&quot;,&quot;zh&quot;:&quot;苯酚&quot;,&quot;formula&quot;:&quot;C6H5OH&quot;,&quot;cat&quot;:&quot;有机-芳香&quot;}]"></textarea></div>'+
+    '<div class="field"><label>导入方式</label>'+
+      '<select id="impMode"><option value="merge">合并到现有词库（推荐）</option><option value="replace">替换我之前的自建词条</option></select></div>'+
+    '<button class="btn btn-primary btn-block" onclick="doImport()">开始导入</button>'+
+    '<div class="hint2">列顺序：英文,中文,化学式,分类,备注。缺列可留空；带表头（含 word/英文）会自动跳过。</div>';
+  openModal(html);
+}
+function readImpFile(inp){
+  var f = inp.files && inp.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ var t = $('impText'); if(t){ t.value = String(r.result||''); } };
+  r.readAsText(f, 'UTF-8');
+}
+function parseImport(text){
+  var out = [];
+  var t = String(text||'').trim();
+  if(!t) return out;
+  if(t.charAt(0) === '[' || t.charAt(0) === '{'){
+    var arr;
+    try{
+      arr = JSON.parse(t);
+      if(!Array.isArray(arr)) arr = arr.words || arr.list || [];
+    }catch(e){ toast('JSON 解析失败，请检查格式'); return out; }
+    arr.forEach(function(o){
+      if(typeof o === 'string'){ var p = o.split(/[,\|\t]/); o = { word:p[0], zh:p[1], formula:p[2], cat:p[3], note:p[4] }; }
+      var w = o.word || o.en || o.english || o.name || '';
+      var zh = o.zh || o.cn || o.chinese || o.meaning || o.meaning_zh || '';
+      var f = o.formula || o.f || o.chem || '';
+      var c = o.cat || o.category || o.tag || '自定义';
+      var n = o.note || o.remark || '';
+      if(w && zh) out.push({ w:String(w).trim(), zh:String(zh).trim(), f:String(f||'').trim(), cat:String(c||'自定义').trim(), note:String(n||'').trim() });
+    });
+    return out;
+  }
+  var lines = t.split(/\r?\n/);
+  var first = true;
+  lines.forEach(function(line){
+    line = line.trim();
+    if(!line) return;
+    var p;
+    if(line.indexOf('|') >= 0) p = line.split('|');
+    else if(line.indexOf('\t') >= 0) p = line.split('\t');
+    else p = line.split(',');
+    if(first){
+      first = false;
+      var head = (p[0]||'').toLowerCase();
+      if(/^(word|en|english|英文|单词)$/.test(head)) return;
+    }
+    var w = (p[0]||'').trim(), zh = (p[1]||'').trim();
+    if(!w || !zh) return;
+    out.push({ w:w, zh:zh, f:(p[2]||'').trim(), cat:(p[3]||'自定义').trim(), note:(p[4]||'').trim() });
+  });
+  return out;
+}
+function doImport(){
+  var txt = ($('impText') && $('impText').value) || '';
+  var modeSel = $('impMode') ? $('impMode').value : 'merge';
+  var arr = parseImport(txt);
+  if(!arr.length){ toast('没有解析到有效词条'); return; }
+  if(modeSel === 'replace') store.custom = [];
+  var exist = {};
+  store.custom.forEach(function(x){ exist[x.w.toLowerCase()] = 1; });
+  WORDS.forEach(function(x){ exist[x.w.toLowerCase()] = 1; });
+  var added = 0;
+  arr.forEach(function(x){
+    if(exist[x.w.toLowerCase()]) return;
+    exist[x.w.toLowerCase()] = 1;
+    store.custom.push(x);
+    added++;
+  });
+  save(); buildWords(); applyCat(); renderCats(); renderChip();
+  closeModal();
+  renderLib();
+  toast('导入完成：新增 '+added+' 条，重复跳过 '+(arr.length-added)+' 条');
+}
+function download(name, text, type){
+  var blob = new Blob([text], {type: type || 'text/plain;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 800);
+}
+function exportJSON(){
+  var data = { exported: new Date().toISOString(), words: WORDS.map(function(w){ return {word:w.w, zh:w.zh, formula:w.f, cat:w.cat, note:w.note}; }), stats: store.stats };
+  download('chem-vocab-词表.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+  toast('已导出 JSON');
+}
+function exportCSV(){
+  var lines = ['word,zh,formula,cat,note'];
+  WORDS.forEach(function(w){
+    lines.push([w.w, w.zh, w.f, w.cat, w.note].map(function(x){ return '"'+String(x||'').replace(/"/g,'""')+'"'; }).join(','));
+  });
+  download('chem-vocab-词表.csv', '\ufeff'+lines.join('\n'), 'text/csv;charset=utf-8');
+  toast('已导出 CSV');
+}
+function resetAll(){
+  if(!confirm('将清空全部学习进度与自建词条（内置词库保留），确定吗？')) return;
+  store.srs = {}; store.stats = {}; store.custom = [];
+  save(); buildWords(); applyCat(); renderCats(); renderChip(); renderLib(); renderReview();
+  toast('已清空进度');
+}
+
+/* ---------- 设置 ---------- */
+function openSettings(){
+  var s = store.settings;
+  var src = s.src || 'auto';
+  var rate = clampRate(s.rate || 1);
+  var pitch = (typeof s.pitch === 'number' ? s.pitch : 1);
+  function segBtn(v, label){
+    return '<button type="button" data-src="' + v + '" class="' + (src === v ? 'on' : '') + '" onclick="pickSrc(this)">' + label + '</button>';
+  }
+  var html = '<h4><span>设置</span><button class="x" onclick="closeModal()">×</button></h4>'+
+    '<div class="field"><label>发音音源</label>'+
+      '<div class="segbtns" id="srcBtns">' + segBtn('auto', '自动 真人优先') + segBtn('online', '在线真人') + segBtn('system', '系统语音') + '</div>'+
+      '<div class="hint2">「自动」：联网时先用在线真人词典发音，失败立即回退系统语音；完全离线时直接使用系统语音包。</div></div>'+
+    '<div class="field"><label>语音角色（系统语音）</label><select id="setVoice"></select>'+
+      '<div class="hint2">优先选择带「本地」标记的美音角色，发音更自然、离线也能用。</div></div>'+
+    '<div class="field"><label>口音（在线真人）</label><select id="setAccent">'+
+      '<option value="us"' + (s.accent === 'uk' ? '' : ' selected') + '>美式（en-US）</option>'+
+      '<option value="uk"' + (s.accent === 'uk' ? ' selected' : '') + '>英式（en-GB）</option>'+
+    '</select></div>'+
+    '<div class="field"><label>语速：<b id="lblRate">' + rate.toFixed(2) + '</b> ×</label>'+
+      '<input type="range" id="setRate" min="0.5" max="1.6" step="0.05" value="' + rate + '" oninput="document.getElementById(\'lblRate\').textContent=parseFloat(this.value).toFixed(2)"></div>'+
+    '<div class="field"><label>音调（系统语音）：<b id="lblPitch">' + pitch.toFixed(2) + '</b></label>'+
+      '<input type="range" id="setPitch" min="0.6" max="1.6" step="0.05" value="' + pitch + '" oninput="document.getElementById(\'lblPitch\').textContent=parseFloat(this.value).toFixed(2)"></div>'+
+    '<div class="field"><label>化学式读法</label><select id="setReadStyle">'+
+      '<option value="name"' + ((s.readStyle || 'name') === 'name' ? ' selected' : '') + '>元素名读法（hydrogen two）</option>'+
+      '<option value="letter"' + (s.readStyle === 'letter' ? ' selected' : '') + '>字母拼读（H two S O）</option>'+
+    '</select>'+
+      '<div class="hint2">词库中已有的化学式会直接读成英文名（如 C2H5OH → ethanol）；基团读作 hydroxyl group、carboxyl group 等。</div></div>'+
+    '<div class="switch"><span>翻卡自动朗读英文</span><input type="checkbox" id="setSpeak" ' + (s.autoSpeak !== false ? 'checked' : '') + '></div>'+
+    '<div class="switch"><span>翻面朗读化学式 / 基团</span><input type="checkbox" id="setAutoF" ' + (s.autoFormula !== false ? 'checked' : '') + '></div>'+
+    '<div class="switch"><span>朗读中文释义</span><input type="checkbox" id="setSayZh" ' + (s.sayZh ? 'checked' : '') + '></div>'+
+    '<div class="field"><label>试听（改完参数点这里听效果）</label><div class="row">'+
+      '<button class="btn btn-blue" onclick="sampleSpeak(\'word\')">单词</button>'+
+      '<button class="btn btn-ghost" onclick="sampleSpeak(\'formula\')">化学式</button>'+
+      '<button class="btn btn-ghost" onclick="sampleSpeak(\'group\')">基团</button>'+
+      '<button class="btn btn-ghost" onclick="sampleSpeak(\'zh\')">中文</button></div></div>'+
+    '<div class="field"><label>发音诊断</label><div class="muted" id="voiceInfo">' + voiceDiagText() + '</div>'+
+      '<div class="row" style="margin-top:8px"><button class="btn btn-ghost" onclick="diagVoice()">重新检测</button>'+
+      '<button class="btn btn-ghost" onclick="toggleTheme()">切换明暗主题</button></div></div>'+
+    '<div class="field"><label>每日新词上限：<b id="lblNew">' + (s.dailyNew || 20) + '</b></label>'+
+      '<input type="range" min="5" max="80" step="5" value="' + (s.dailyNew || 20) + '" oninput="document.getElementById(\'lblNew\').textContent=this.value" id="setNew"></div>'+
+    '<button class="btn btn-primary btn-block" onclick="saveSettings()">保存</button>'+
+    '<div class="hint2">数据保存在浏览器本地（localStorage），同一浏览器同一文件路径下数据持续保留；换设备可先导出 JSON 再导入。</div>';
+  openModal(html);
+  fillVoiceSelect();
+  updateVoiceBadge();
+}
+function pickSrc(btn){
+  var wrap = document.getElementById('srcBtns');
+  if(!wrap) return;
+  Array.prototype.forEach.call(wrap.querySelectorAll('button'), function(b){ b.className = (b === btn ? 'on' : ''); });
+  store.settings.src = btn.getAttribute('data-src') || 'auto';
+  save();
+  speakText('chemistry', { lang: 'en-US', quiet: true });
+}
+function saveSettings(){
+  var sp = $('setSpeak'), dn = $('setNew'), af = $('setAutoF'), sz = $('setSayZh');
+  var vs = $('setVoice'), ac = $('setAccent'), rs = $('setReadStyle'), rt = $('setRate'), pt = $('setPitch');
+  if(sp) store.settings.autoSpeak = sp.checked;
+  if(af) store.settings.autoFormula = af.checked;
+  if(sz) store.settings.sayZh = sz.checked;
+  if(dn) store.settings.dailyNew = parseInt(dn.value, 10) || 20;
+  if(vs) store.settings.voiceURI = vs.value || '';
+  if(ac) store.settings.accent = (ac.value === 'uk' ? 'uk' : 'us');
+  if(rs) store.settings.readStyle = (rs.value === 'letter' ? 'letter' : 'name');
+  if(rt) store.settings.rate = clampRate(rt.value);
+  if(pt) store.settings.pitch = Math.min(1.6, Math.max(0.6, parseFloat(pt.value) || 1));
+  voiceOn = store.settings.autoSpeak !== false;
+  save(); closeModal(); toast('设置已保存');
+  if(mode === 'card') startCard();
+}
+function testVoice(){
+  speakText('Chemistry. Hydrochloric acid. Carboxyl group.', { lang: 'en-US' });
+}
+function openModal(html){ $('modal').innerHTML = html; $('mask').classList.add('on'); }
+function closeModal(){ $('mask').classList.remove('on'); $('modal').innerHTML = ''; }
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Escape') closeModal();
+  if($('view-learn').classList.contains('active')){
+    if(e.key === ' ' && mode === 'card'){ e.preventDefault(); flipCard(); }
+    if(e.key >= '1' && e.key <= '4' && mode === 'card' && flipped){ gradeCard(parseInt(e.key,10)-1); }
+  }
+});
+
+/* ---------- 主题 / 切换 ---------- */
+function toggleTheme(){
+  var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+  var next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  store.settings.theme = next; save();
+}
+function switchTab(name){
+  ['learn','review','test','lib'].forEach(function(t){
+    $('view-'+t).classList.toggle('active', t === name);
+  });
+  document.querySelectorAll('.tabwrap button').forEach(function(b){
+    b.classList.toggle('on', b.getAttribute('data-tab') === name);
+  });
+  if(name === 'learn'){ renderChip(); }
+  if(name === 'review'){ renderReview(); }
+  if(name === 'test'){ renderTest(); }
+  if(name === 'lib'){ renderLib(); }
+  window.scrollTo(0,0);
+}
+function switchMode(m){
+  mode = m;
+  document.querySelectorAll('#seg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-m') === m); });
+  $('stageCard').style.display = (m === 'card') ? '' : 'none';
+  $('stageQuiz').style.display = (m === 'quiz') ? '' : 'none';
+  $('stageSpell').style.display = (m === 'spell') ? '' : 'none';
+  if(m === 'card') startCard();
+  else if(m === 'quiz') startQuiz();
+  else startSpell();
+}
+
+/* ---------- 初始化 ---------- */
+function init(){
+  load();
+  document.documentElement.setAttribute('data-theme', store.settings.theme || 'dark');
+  buildWords();
+  applyCat();
+  renderCats();
+  renderChip();
+  document.querySelectorAll('#seg button').forEach(function(b){
+    b.onclick = function(){ switchMode(b.getAttribute('data-m')); };
+  });
+  switchMode('card');
+  renderReview();
+  renderTest();
+  renderLib();
+  // 语音引导：拉取语音包、预热 iOS 语音、刷新诊断信息
+  voiceBoot();
+}
+document.addEventListener('DOMContentLoaded', init);
+if(document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(init, 0);
+
+</script>
+</body>
+</html>

@@ -86,13 +86,14 @@ color:var(--acc2);display:grid;place-items:center;cursor:pointer;z-index:2}
 .opt{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 15px;
 font-size:15px;cursor:pointer;transition:.15s;font-family:inherit;color:var(--txt);text-align:left;width:100%}
 .opt .k{width:22px;height:22px;border-radius:7px;background:var(--panel2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--dim);flex:none}
+.opts.struct-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.opt.opt-s{flex-direction:column;align-items:stretch;gap:6px;padding:10px 10px 8px}.opt.opt-s .k{align-self:flex-start}.opt-s .opt-simg{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:9px;padding:4px;min-height:88px}.opt-s .opt-simg svg{display:block;width:100%;height:auto;max-height:112px}.opt-s .opt-fml{font-family:Consolas,monospace;font-size:16px;line-height:1.4;color:var(--acc2);text-align:center;min-height:88px;display:flex;align-items:center;justify-content:center;padding:6px 2px;word-break:break-word}
 .opt:hover{border-color:var(--acc2)}
 .opt.right{border-color:var(--acc);background:rgba(56,211,159,.12)}
 .opt.right .k{background:var(--acc);color:#04140f;border-color:transparent}
 .opt.wrong{border-color:var(--bad);background:rgba(255,107,107,.12)}
 .opt.wrong .k{background:var(--bad);color:#fff;border-color:transparent}
 .fb{margin-top:12px;padding:12px 14px;border-radius:13px;font-size:13px;line-height:1.65;background:var(--panel2);border:1px solid var(--line)}
-.fb.ok{border-color:rgba(56,211,159,.4)}
+.fb .ansrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;justify-content:center;margin-top:6px}.fb .ansl{font-size:11px;color:var(--dim);letter-spacing:.5px}.fb .answ{font-size:18px;font-weight:700;color:var(--txt)}.fb .ansz{font-size:13px;color:var(--dim)}.fb .ansstruct{margin-top:8px}.fb .ansnote{margin-top:6px;font-size:12px;color:var(--dim);line-height:1.45}.fb.ok{border-color:rgba(56,211,159,.4)}
 .fb.no{border-color:rgba(255,107,107,.4)}
 .fb .fml{font-family:Consolas,monospace;color:var(--acc2)}
 .fb .fml sub,.fb .fml sup{font-size:.7em}
@@ -1816,55 +1817,118 @@ function startQuiz(){
   quiz = { total:0, right:0, wrong:0, q:null };
   renderQuiz();
 }
-function buildQuiz(){
-  var w = queue.length && Math.random() < 0.35 ? queue[Math.floor(Math.random()*queue.length)] : pool[Math.floor(Math.random()*pool.length)];
-  var kind = Math.floor(Math.random()*4); // 0 英→中 1 中→英 2 化学式→名
-  if(kind === 2 && !w.f) kind = 0;
-  if(kind === 3 && !smiOf(w)) kind = 0;
-  var others = pick(pool.filter(function(x){ return x.w !== w.w; }), 12);
-  var optPool = others.length >= 3 ? others : pick(WORDS.filter(function(x){ return x.w!==w.w; }), 12);
-  var key = (kind===1) ? 'w' : 'zh';
+/* 选项结构渲染：优先键线式 SVG，无结构图用化学式/基团文本，均不可用返回空串 */
+function optKey(x){
+  if(!x) return '';
+  var smi = smiOf(x);
+  if(smi && structSvg(smi)) return 's:' + smi;
+  if(x.f) return 'f:' + String(x.f).replace(/[()\s·,，]/g, '');
+  return '';
+}
+function optStructHTML(x){
+  if(!x) return '';
+  var smi = smiOf(x);
+  var svg = smi ? structSvg(smi) : '';
+  if(svg) return '<span class="opt-simg">' + svg + '</span>';
+  if(x.f) return '<span class="opt-fml">' + fml(x.f) + '</span>';
+  return '';
+}
+function lowKey(w){ return String((w && w.w) || '').toLowerCase(); }
+/* 题型一选项：四个英文名称 */
+function buildTextOpts(w){
+  var self = lowKey(w);
+  var seen = {}; seen[self] = 1;
   var opts = [w];
-  var i = 0;
-  while(opts.length < 4 && i < optPool.length){
-    var o = optPool[i++];
-    if(!opts.some(function(x){ return x[key] === o[key]; })) opts.push(o);
+  function fill(list){
+    pick(list, 60).forEach(function(o){
+      if(opts.length >= 4 || !o) return;
+      var k = lowKey(o);
+      if(!k || seen[k]) return;
+      seen[k] = 1; opts.push(o);
+    });
   }
+  fill(pool.filter(function(x){ return lowKey(x) !== self; }));
+  if(opts.length < 4) fill(WORDS.filter(function(x){ return lowKey(x) !== self; }));
+  return opts;
+}
+/* 题型二选项：四个结构（SVG 或化学式文本），保证不出现空白选项 */
+function buildStructOpts(w){
+  var self = lowKey(w);
+  var wk = optKey(w);
+  if(!wk) return null;
+  var seen = {}; seen[wk] = 1;
+  var opts = [w];
+  function fill(list){
+    pick(list, 80).forEach(function(o){
+      if(opts.length >= 4 || !o) return;
+      if(lowKey(o) === self) return;
+      var k = optKey(o);
+      if(!k || seen[k]) return;
+      seen[k] = 1; opts.push(o);
+    });
+  }
+  fill(pool.filter(function(x){ return lowKey(x) !== self; }));
+  if(opts.length < 4) fill(WORDS.filter(function(x){ return lowKey(x) !== self; }));
+  return opts.length >= 4 ? opts : null;
+}
+function buildQuiz(){
+  var w = (queue.length && Math.random() < 0.35) ? queue[Math.floor(Math.random()*queue.length)] : pool[Math.floor(Math.random()*pool.length)];
+  if(!w) w = WORDS[0];
+  var kind = Math.random() < 0.5 ? 0 : 1; // 0 结构/文字→英文  1 英文→结构
+  var opts = null;
+  if(kind === 1) opts = buildStructOpts(w);
+  if(!opts){ kind = 0; opts = buildTextOpts(w); }
   quiz.q = { w:w, kind:kind, opts:shuffle(opts), picked:null };
   return quiz.q;
 }
 function renderQuiz(){
   var box = $('stageQuiz');
-  if(!pool.length){ box.innerHTML='<div class="empty">当前范围没有单词</div>'; return; }
+  if(!pool.length || !WORDS.length){ box.innerHTML='<div class="empty">当前范围没有单词</div>'; return; }
   var q = quiz.q || buildQuiz();
   var w = q.w;
   var head = '';
-  if(q.kind === 0){
-    head = '<div class="qtag">选出正确的中文释义</div><div class="qtext">'+esc(w.w)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'')+structHTML(w);
-  }else if(q.kind === 1){
-    head = '<div class="qtag">选出对应的英文</div><div class="qtext">'+esc(w.zh)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'')+structHTML(w);
-  }else if(q.kind === 3){
-    head = '<div class="qtag">看键线式，选出对应名称</div>'+structHTML(w,{quiz:1});
+  var optsCls = 'opts';
+  if(q.kind === 1){
+    optsCls += ' struct-opts';
+    head = '<div class="qtag">看英文名称，选出对应结构</div><div class="qtext">'+esc(w.w)+'</div>';
   }else{
-    head = '<div class="qtag">这个化学式/基团是</div><div class="qfml" style="font-size:26px">'+fml(w.f)+'</div>';
+    var smi = smiOf(w);
+    var svg = smi ? structSvg(smi) : '';
+    if(svg){
+      head = '<div class="qtag">看结构式，选出对应英文名称</div>' + structHTML(w, {quiz:1});
+    }else{
+      head = '<div class="qtag">看释义与化学式，选出对应英文名称</div>'+
+        '<div class="qtext">'+esc(w.zh)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'');
+    }
   }
   var html = '<div class="qhead"><span>答对 '+quiz.right+' · 答错 '+quiz.wrong+'</span><span>共 '+quiz.total+' 题</span></div>'+
-    '<div class="qbox">'+head+'</div><div class="opts">';
+    '<div class="qbox">'+head+'</div><div class="'+optsCls+'">';
   var keys = ['A','B','C','D'];
   q.opts.forEach(function(o, i){
-    var txt = (q.kind===1) ? o.w : o.zh;
     var cls = 'opt';
+    if(q.kind === 1) cls += ' opt-s';
     if(q.picked){
-      if(o.w === w.w && o.zh === w.zh) cls += ' right';
-      else if(o.w === q.picked.w && o.zh === q.picked.zh) cls += ' wrong';
+      if(o === w) cls += ' right';
+      else if(o === q.picked) cls += ' wrong';
     }
-    html += '<button class="'+cls+'" onclick="pickOpt('+i+')"><span class="k">'+keys[i]+'</span><span>'+esc(txt)+'</span></button>';
+    var body;
+    if(q.kind === 1){
+      body = optStructHTML(o) || '<span class="opt-fml">'+esc(o.zh || o.w)+'</span>';
+      html += '<button class="'+cls+'" onclick="pickOpt('+i+')"><span class="k">'+keys[i]+'</span>'+body+'</button>';
+    }else{
+      body = esc(o.w);
+      html += '<button class="'+cls+'" onclick="pickOpt('+i+')"><span class="k">'+keys[i]+'</span><span>'+body+'</span></button>';
+    }
   });
   html += '</div>';
   if(q.picked){
-    var ok = q.picked.w === w.w && q.picked.zh === w.zh;
-    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'回答正确':'正确答案：'+esc(w.zh)+' / '+esc(w.w))+
-      (w.f?' <span class="fml">'+fml(w.f)+'</span>':'')+(w.note?'<br><span style="color:var(--dim)">'+esc(w.note)+'</span>':'')+'</div>'+
+    var ok = q.picked === w;
+    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'回答正确':'回答错误')+
+      '<div class="ansrow"><span class="ansl">正确答案</span><span class="answ">'+esc(w.w)+'</span>'+
+      (w.zh?'<span class="ansz">'+esc(w.zh)+'</span>':'')+
+      (w.f?'<span class="fml">'+fml(w.f)+'</span>':'')+'</div>'+
+      (q.kind === 1 && smiOf(w) ? '<div class="ansstruct">'+structHTML(w, {onCard:1})+'</div>' : '')+
+      (w.note?'<div class="ansnote">'+esc(w.note)+'</div>':'')+'</div>'+
       '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextQuiz()">下一题</button></div>';
   }
   box.innerHTML = html;
@@ -1872,8 +1936,9 @@ function renderQuiz(){
 function pickOpt(i){
   if(!quiz.q || quiz.q.picked) return;
   var q = quiz.q, w = q.w;
+  if(!q.opts[i]) return;
   q.picked = q.opts[i];
-  var ok = q.picked.w === w.w && q.picked.zh === w.zh;
+  var ok = q.picked === w;
   quiz.total++;
   if(ok){ quiz.right++; grade(w, 2); } else { quiz.wrong++; grade(w, 0); }
   renderChip();

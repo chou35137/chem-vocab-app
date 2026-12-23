@@ -715,6 +715,124 @@ var SAY_EXTRA = {
   'Cr2O72':'dichromate ion','Cr2O7^2':'dichromate ion','SO32':'sulfite ion','HSO4-':'hydrogen sulfate ion'
 };
 
+/* 有道词典音源对这 86 个词返回 500（无音频），这些词直接优先走百度语音，避免首次尝试必失败 */
+var BAIDU_FIRST = {
+  'acidic anhydride':1,
+  'acyl halide':1,
+  'alkaline earth metal':1,
+  'allyloxy':1,
+  'barium hydroxide':1,
+  'basic anhydride':1,
+  'bromic acid':1,
+  'bromous acid':1,
+  'butoxy':1,
+  'butyl amine':1,
+  'cesium fluoride':1,
+  'cesium hydroxide':1,
+  'characteristic group':1,
+  'chemical behavior':1,
+  'chloric acid':1,
+  'chlorous acid':1,
+  'coordinate valence':1,
+  'copper i chloride':1,
+  'copper i oxide':1,
+  'copper ii oxide':1,
+  'copper ii sulfate':1,
+  'cresoxy':1,
+  'cyclohexanecarbaldehyde':1,
+  'cyclohexanecarbonitrile':1,
+  'cyclohexanecarbonyl chloride':1,
+  'cyclohexanecarboxamide':1,
+  'cyclohexanecarboxylic acid':1,
+  'decenyl':1,
+  'decyne':1,
+  'decynyl':1,
+  'dinitrogen trioxide':1,
+  'ethenyl':1,
+  'final state':1,
+  'gas-liquid partition chromatography':1,
+  'heptanol':1,
+  'heptyne':1,
+  'hexanamide':1,
+  'hexanoyl chloride':1,
+  'hexyloxy':1,
+  'hexyne':1,
+  'hypobromous acid':1,
+  'hypoiodous acid':1,
+  'infrared region':1,
+  'inner transition element':1,
+  'intensive property':1,
+  'iodous acid':1,
+  'iron ii oxide':1,
+  'isopropenyl':1,
+  'lead ii sulfide':1,
+  'lead iv acetate':1,
+  'manganese ii oxide':1,
+  'manganic acid':1,
+  'mechanical recorder':1,
+  'mercury i sulfide':1,
+  'mercury ii sulfide':1,
+  'microwave region':1,
+  'n-methylbutylamine':1,
+  'naphthoxy':1,
+  'non-volatile liquid':1,
+  'nonene':1,
+  'nonmetallic oxide':1,
+  'nonyne':1,
+  'nor-':1,
+  'nucleophilic reaction':1,
+  'octyne':1,
+  'parent chain':1,
+  'pentane-1,2,4-tricarbaldehyde':1,
+  'pentane-1,2,4-tricarbonitrile':1,
+  'pentane-1,2,4-tricarbonyl trichloride':1,
+  'pentane-1,2,4-tricarboxylic acid':1,
+  'pentyloxy':1,
+  'pentyne':1,
+  'perbromic acid':1,
+  'periodic acid':1,
+  'permanganic acid':1,
+  'phosphorus trioxide':1,
+  'potassium fluoride':1,
+  'propoxy':1,
+  'propynyl':1,
+  'saturated hydrocarbon':1,
+  'sec-':1,
+  'state function':1,
+  'substitutive nomenclature':1,
+  'unsaturated hydrocarbon':1,
+  'vapor-phase chromatography':1,
+  'vibrational energy':1,
+  '2-propynyl':1,
+  '4-azido-3-hydroxycyclohexane carboxylic acid':1,
+  '3-iodobenzoic acid':1,
+  '2-naphthoic acid':1
+};
+/* 归一化朗读文本，用于命中上面的表 */
+function sayKey(t){
+  return String(t == null ? '' : t).toLowerCase().replace(/[\(\)\[\]\{\}]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+/* 已学习到的词（有道实测给不出音频）会持久化，重启后仍生效 */
+(function(){
+  try{
+    var raw = localStorage.getItem('chem_baidu_first');
+    if(raw){ (JSON.parse(raw) || []).forEach(function(k){ if(k) BAIDU_FIRST[k] = 1; }); }
+  }catch(e){}
+})();
+/* 运行时发现新词有道给不出音频 → 记住它，下次直接先走百度，不再白等一次失败 */
+function learnBaiduFirst(t){
+  var k = sayKey(t);
+  if(!k || BAIDU_FIRST[k] === 1) return;
+  BAIDU_FIRST[k] = 1;
+  try{
+    var arr = [];
+    for(var kk in BAIDU_FIRST){ if(BAIDU_FIRST.hasOwnProperty(kk) && kk !== k) arr.push(kk); }
+    if(arr.length > 400) arr = arr.slice(arr.length - 400);
+    arr.push(k);
+    localStorage.setItem('chem_baidu_first', JSON.stringify(arr));
+  }catch(e){}
+}
+
 var NUMWORD = {'0':'zero','1':'one','2':'two','3':'three','4':'four','5':'five','6':'six','7':'seven','8':'eight','9':'nine'};
 
 function loadVoices(){
@@ -916,13 +1034,19 @@ function ttsSources(text, isZh, accent){
     var yd2 = { key:'youdao_alt', name:'有道真人（另一口音）', ttl:5000, url:'https://dict.youdao.com/dictvoice?type=' + (type === 1 ? 2 : 1) + '&audio=' + q };
     var bd = { key:'baidu_en', name:'百度语音', ttl:6000, url:'https://fanyi.baidu.com/gettts?lan=en&text=' + q + '&spd=3&source=web' };
     var gg = { key:'google_en', name:'Google 语音', ttl:2500, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q };
-    /* 有道对 cyclohexanecarboxamide 这类超长词会返回 500，超长词先走百度 */
-    if(text.length > 18){ list = [bd, yd, yd2, gg]; }
+    /* 有道对超长词、括号罗马数字词、以及内置清单里的词会返回 500，这些词先走百度，第一次尝试就出声 */
+    var preferBaidu = (text.length > 18) || (BAIDU_FIRST[sayKey(text)] === 1) || /[\(\)\[\]\{\},]/.test(text);
+    if(preferBaidu){ list = [bd, yd, yd2, gg]; }
     else { list = [yd, yd2, bd, gg]; }
+    return preferBaidu ? list : hoistLastGood(list, false);
   }
-  /* 上次成功的源优先，减少无谓等待；超长词仍保持「百度优先」（有道对超长词会返回 500） */
-  if(lastGoodSrc && !(text.length > 18 && !isZh)){
+  return hoistLastGood(list, true);
+}
+/* 上次成功的源优先，减少无谓等待；短词不把百度提到前面，保证真人音质 */
+function hoistLastGood(list, allowBaidu){
+  if(lastGoodSrc){
     for(var i = 1; i < list.length; i++){
+      if(!allowBaidu && list[i].key === 'baidu_en') continue;
       if(list[i].key === lastGoodSrc){ var hit = list.splice(i, 1)[0]; list.unshift(hit); break; }
     }
   }
@@ -970,6 +1094,7 @@ function playMedia(url, cb, volOverride, timeoutMs){
     a.volume = (volOverride == null) ? (typeof store.settings.vol === 'number' ? store.settings.vol : 1) : volOverride;
     a.playbackRate = clampRate(store.settings.rate);
     a.src = url;
+    try{ if(!a.readyState && a.load) a.load(); }catch(e){}
     var pr = a.play();
     if(pr && typeof pr.then === 'function'){
       pr.catch(function(err){
@@ -1004,6 +1129,8 @@ function playOnline(text, cb, volOverride, opts){
       }
       if(reason === 'blocked'){ blocked = true; cb(false, { blocked:true, tried:tried }); return; }
       SRC_FAIL[src.url] = Date.now();
+      /* 有道真人音源给不出音频（返回 500）→ 记住该词，下次直接先走百度 */
+      if(/^youdao/.test(src.key)) learnBaiduFirst(t);
       next();
     }, volOverride, src.ttl);
   }

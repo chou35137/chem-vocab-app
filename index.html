@@ -660,10 +660,9 @@ function hasCJK(s){ return /[\u4e00-\u9fa5]/.test(s); }
 var voiceList = [];
 var voiceOn = true;
 var onlineState = 'unknown';          // unknown | ok | fail
-var onlineFailAt = 0;
-var ONLINE_COOLDOWN = 8 * 60 * 1000;  // 自动模式下在线音源失败后 8 分钟内不再重试
 var sayIndex = {};                    // 化学式 -> 英文名（由词库自动建立）
 var curAudio = null;
+var sharedEl = null;                  // 复用同一个 Audio 元素，iOS 手势解锁后长期有效
 var lastVoice = { engine: '', text: '', at: 0 };
 
 /* 常见基团/片段的口语读法 */
@@ -791,13 +790,11 @@ function fillVoiceSelect(){
 function voiceDiagText(){
   var parts = [];
   if(!('speechSynthesis' in window)){
-    parts.push('系统语音：当前浏览器不支持');
+    parts.push('系统语音：不支持（不影响发音，已用在线音频）');
   }else{
-    var en = enVoiceList().length;
-    var bv = bestVoice();
-    parts.push('系统语音：' + voiceList.length + ' 个语音包（英文 ' + en + ' 个）' + (bv ? '，当前角色 ' + (bv.name || bv.lang) : '，未检测到英文语音'));
+    parts.push('系统语音：' + voiceList.length + ' 个语音包（英文 ' + enVoiceList().length + ' 个）');
   }
-  parts.push('在线真人：' + (onlineState === 'ok' ? '可用' : (onlineState === 'fail' ? '不可用（已回退系统语音）' : '未测试')));
+  parts.push('在线音源：' + (onlineState === 'ok' ? ('可用' + (lastSrcName ? '·' + lastSrcName : '')) : (onlineState === 'fail' ? '暂时不可用（下次自动换源重试）' : '未测试')));
   if(lastVoice.engine) parts.push('上次播放：' + lastVoice.engine);
   return parts.join('　|　');
 }
@@ -886,41 +883,157 @@ function isFormulaLike(t){
   return /^[A-Z][a-z]?([A-Z][a-z]?)+$/.test(t);
 }
 
-/* --- 在线真人音源（有道词典发音接口） --- */
+/* --- 在线真人音频：多源自动接力（有道 / 百度 / Google） --- */
+var SILENT_WAV = 'data:audio/wav;base64,UklGRqQCAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YYACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+var SRC_FAIL = {};                    // 失败源缓存：url -> 时间戳
+var SRC_FAIL_TTL = 10 * 60 * 1000;    // 同一 URL 失败后 10 分钟内跳过，不影响其它词
+var lastGoodSrc = '';                 // 上次成功的源 key
+var lastSrcName = '';                 // 上次成功的源名称
+var audioUnlocked = false;
+var unlockAt = 0;
+var unlockEl = null;
+var pendingSpeak = null;              // 自动播放被拦截时挂起的朗读
+var autoBlockTipShown = false;
+var speakSeq = 0;
+
 function onlineUrl(text, accent){
   var t = String(text || '').trim();
   if(!t) return '';
   return 'https://dict.youdao.com/dictvoice?type=' + (accent === 'uk' ? 1 : 2) + '&audio=' + encodeURIComponent(t);
 }
-function playOnline(text, cb, volOverride){
-  var url = onlineUrl(text, store.settings.accent || 'us');
-  if(!url){ cb(false); return; }
+
+/* 按语言/口音给出一条音源接力链；长词把百度放前面（有道对超长词会返回 500） */
+function ttsSources(text, isZh, accent){
+  var q = encodeURIComponent(text);
+  var list = [];
+  if(isZh){
+    list.push({ key:'baidu_zh', name:'百度语音', ttl:6000, url:'https://fanyi.baidu.com/gettts?lan=zh&text=' + q + '&spd=4&source=web' });
+    list.push({ key:'youdao_zh', name:'有道真人', ttl:5000, url:'https://dict.youdao.com/dictvoice?type=2&audio=' + q });
+    list.push({ key:'google_zh', name:'Google 语音', ttl:2500, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + q });
+  }else{
+    var type = (accent === 'uk') ? 1 : 2;
+    var yd = { key:'youdao' + type, name:(accent === 'uk' ? '有道真人（英式）' : '有道真人（美式）'), ttl:5000, url:'https://dict.youdao.com/dictvoice?type=' + type + '&audio=' + q };
+    var yd2 = { key:'youdao_alt', name:'有道真人（另一口音）', ttl:5000, url:'https://dict.youdao.com/dictvoice?type=' + (type === 1 ? 2 : 1) + '&audio=' + q };
+    var bd = { key:'baidu_en', name:'百度语音', ttl:6000, url:'https://fanyi.baidu.com/gettts?lan=en&text=' + q + '&spd=3&source=web' };
+    var gg = { key:'google_en', name:'Google 语音', ttl:2500, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q };
+    /* 有道对 cyclohexanecarboxamide 这类超长词会返回 500，超长词先走百度 */
+    if(text.length > 18){ list = [bd, yd, yd2, gg]; }
+    else { list = [yd, yd2, bd, gg]; }
+  }
+  /* 上次成功的源优先，减少无谓等待；超长词仍保持「百度优先」（有道对超长词会返回 500） */
+  if(lastGoodSrc && !(text.length > 18 && !isZh)){
+    for(var i = 1; i < list.length; i++){
+      if(list[i].key === lastGoodSrc){ var hit = list.splice(i, 1)[0]; list.unshift(hit); break; }
+    }
+  }
+  return list;
+}
+
+/* 用 Audio 元素直接播放一个 URL（不用 fetch/XHR，避开跨域与手势丢失） */
+function playMedia(url, cb, volOverride, timeoutMs){
+  var a = null;
   try{
-    if(!curAudio){
-      curAudio = new Audio();
-      curAudio.preload = 'auto';
+    /* 复用同一个元素：手机浏览器（尤其 iOS）在手势里解锁过的元素，后续自动播放才不会被拦截 */
+    if(!sharedEl){
+      sharedEl = new Audio();
+      try{ sharedEl.setAttribute('playsinline', ''); sharedEl.setAttribute('webkit-playsinline', ''); sharedEl.setAttribute('x5-playsinline', ''); }catch(e){}
+      sharedEl.preload = 'auto';
     }
-    var a = curAudio;
-    var done = false;
-    function finish(ok){
-      if(done) return; done = true;
-      clearTimeout(timer);
-      a.onplaying = null; a.onerror = null; a.oncanplay = null;
-      cb(ok);
+    a = sharedEl;
+  }catch(e){ cb(false, 'noaudio'); return; }
+  try{
+    a.setAttribute('playsinline', '');
+    a.setAttribute('webkit-playsinline', '');
+    a.setAttribute('x5-playsinline', '');
+    a.preload = 'auto';
+  }catch(e){}
+  curAudio = a;
+  var done = false, timer = null;
+  function finish(ok, reason){
+    if(done) return; done = true;
+    clearTimeout(timer);
+    a.onplaying = null; a.onplay = null; a.onerror = null;
+    a.oncanplay = null; a.oncanplaythrough = null;
+    if(!ok){
+      try{ a.pause(); }catch(e){}
+      try{ a.removeAttribute('src'); }catch(e){}
+      if(curAudio === a) curAudio = null;
     }
-    var timer = setTimeout(function(){ try{ a.pause(); }catch(e){} finish(false); }, 4200);
-    a.onerror = function(){ finish(false); };
-    a.onplaying = function(){ finish(true); };
-    a.oncanplay = function(){ /* 交由 onplaying 计时 */ };
-    try{ a.pause(); }catch(e){}
-    a.src = url;
-    a.playbackRate = clampRate(store.settings.rate);
+    cb(ok, reason);
+  }
+  var wait = (typeof timeoutMs === 'number' && timeoutMs > 0) ? timeoutMs : 6000;
+  timer = setTimeout(function(){ finish(false, 'timeout'); }, wait);
+  a.onerror = function(){ finish(false, 'error'); };
+  a.onplaying = function(){ finish(true, 'ok'); };
+  a.onended = function(){ if(curAudio === a) curAudio = null; };
+  try{
     a.volume = (volOverride == null) ? (typeof store.settings.vol === 'number' ? store.settings.vol : 1) : volOverride;
+    a.playbackRate = clampRate(store.settings.rate);
+    a.src = url;
     var pr = a.play();
-    if(pr && typeof pr.catch === 'function'){
-      pr.catch(function(){ finish(false); });
+    if(pr && typeof pr.then === 'function'){
+      pr.catch(function(err){
+        var n = (err && err.name) || '';
+        if(n === 'NotAllowedError' || n === 'AbortError') finish(false, 'blocked');
+        else finish(false, 'reject');
+      });
     }
-  }catch(e){ cb(false); }
+  }catch(e){ finish(false, 'exception'); }
+}
+
+/* 沿接力链依次尝试，任一成功即停；全部失败回传 blocked 标记 */
+function playOnline(text, cb, volOverride, opts){
+  opts = opts || {};
+  var t = String(text == null ? '' : text).trim();
+  if(!t){ cb(false, { reason:'empty' }); return; }
+  var list = ttsSources(t, opts.zh === true, store.settings.accent || 'us');
+  var i = 0, blocked = false, tried = [];
+  function next(){
+    if(i >= list.length){ cb(false, { blocked:blocked, tried:tried }); return; }
+    var src = list[i++];
+    if(SRC_FAIL[src.url] && (Date.now() - SRC_FAIL[src.url]) < SRC_FAIL_TTL){ next(); return; }
+    tried.push(src.name);
+    playMedia(src.url, function(ok, reason){
+      if(ok){
+        try{ delete SRC_FAIL[src.url]; }catch(e){ SRC_FAIL[src.url] = 0; }
+        lastGoodSrc = src.key;
+        lastSrcName = src.name;
+        onlineState = 'ok';
+        cb(true, src);
+        return;
+      }
+      if(reason === 'blocked'){ blocked = true; cb(false, { blocked:true, tried:tried }); return; }
+      SRC_FAIL[src.url] = Date.now();
+      next();
+    }, volOverride, src.ttl);
+  }
+  next();
+}
+
+/* 首次用户手势时解锁音频，手机浏览器后续自动朗读才不会被拦截 */
+function unlockAudio(){
+  var now = Date.now();
+  if(now - unlockAt < 800) return;
+  unlockAt = now;
+  try{
+    if(!sharedEl){
+      sharedEl = new Audio();
+      try{ sharedEl.setAttribute('playsinline', ''); sharedEl.setAttribute('webkit-playsinline', ''); sharedEl.setAttribute('x5-playsinline', ''); }catch(e){}
+      sharedEl.preload = 'auto';
+    }
+    unlockEl = sharedEl;
+    unlockEl.src = SILENT_WAV;
+    unlockEl.volume = 0.01;
+    var pr = unlockEl.play();
+    if(pr && typeof pr.then === 'function') pr.catch(function(){});
+    audioUnlocked = true;
+  }catch(e){}
+}
+
+function lightBlockTip(){
+  if(autoBlockTipShown) return;
+  autoBlockTipShown = true;
+  if(typeof toast === 'function') toast('轻点一下屏幕即可开始自动发音');
 }
 
 /* --- 系统语音 --- */
@@ -945,7 +1058,7 @@ function sysSay(text, lang, cb){
   }catch(e){ cb(false, 'exception'); }
 }
 
-/* --- 统一朗读调度 --- */
+/* --- 统一朗读调度：在线真人多源 → 浏览器语音合成兜底 --- */
 function speakText(text, opt){
   opt = opt || {};
   text = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
@@ -953,80 +1066,86 @@ function speakText(text, opt){
   var isZh = hasCJK(text);
   var lang = opt.lang || (isZh ? 'zh-CN' : 'en-US');
   var src = store.settings.src || 'auto';
+  var auto = (opt.auto === true);
   var done = false;
+  speakSeq++;
 
   function report(ok, engine, msg){
     if(done) return;
     done = true;
     lastVoice = { engine: engine, text: text, at: Date.now() };
     updateVoiceBadge();
-    if(!ok){
-      if(opt.quiet !== true) toast(msg || '发音失败：没有可用语音，请在设置中切换音源');
+    if(!ok && !auto && opt.quiet !== true){
+      toast(msg || '暂时发不出声，请检查网络后再点一次');
     }
     if(opt.cb) opt.cb(ok);
   }
-  function fallbackSystem(reason){
-    sysSay(text, lang, function(ok, err){
-      if(ok) report(true, '系统语音');
-      else{
-        var why = (err === 'nosupport') ? '当前浏览器不支持语音合成' : ('系统语音不可用' + (err && err !== 'error' ? '（' + err + '）' : ''));
-        report(false, '失败', '发音失败：' + why + '，在线真人音源也无法连接。请联网后重试，或检查系统语音包');
-      }
-    });
-  }
-  var cooldown = (onlineState === 'fail') && (Date.now() - onlineFailAt < ONLINE_COOLDOWN);
-  var useOnline = !isZh && src !== 'system' && text.length <= 60 && !(src === 'auto' && cooldown);
 
-  if(useOnline){
-    playOnline(text, function(ok){
-      if(ok){ onlineState = 'ok'; report(true, '在线真人'); return; }
-      onlineState = 'fail'; onlineFailAt = Date.now();
-      if(src === 'online'){
-        sysSay(text, lang, function(ok2, err2){
-          if(ok2) report(true, '系统语音（在线失败已回退）');
-          else report(false, '失败', '在线真人音源连接失败（可能无网络），系统语音也不可用；请在设置中改用系统音源并检查语音包');
-        });
-      }else{
-        fallbackSystem();
-      }
+  /* 在线全部失败后：浏览器语音合成作为最后兜底 */
+  function useSystem(){
+    sysSay(text, lang, function(ok){
+      if(ok){ report(true, '系统语音'); return; }
+      report(false, '失败', '暂时发不出声：在线音源连不上，这台设备的浏览器也没有可用的语音合成，请检查网络后再点一次发音');
     });
-  }else{
-    fallbackSystem();
   }
+
+  if(src === 'system'){ useSystem(); return; }
+
+  playOnline(text, function(ok, info){
+    if(ok){ report(true, '在线真人·' + (lastSrcName || '')); return; }
+    if(info && info.blocked){
+      if(auto){
+        /* 自动朗读被浏览器拦截：不弹错误框，挂起等用户下次触碰时补播 */
+        pendingSpeak = { text: text, lang: lang };
+        lightBlockTip();
+        report(false, '自动播放被拦截');
+        return;
+      }
+      /* 手动点击仍被拦截：解锁后重试一次 */
+      unlockAudio();
+      setTimeout(function(){
+        playOnline(text, function(ok2){
+          if(ok2){ report(true, '在线真人·' + (lastSrcName || '')); return; }
+          useSystem();
+        }, null, { zh: isZh });
+      }, 60);
+      return;
+    }
+    useSystem();
+  }, null, { zh: isZh });
 }
 function speak(text, lang){ speakText(text, { lang: lang }); }
 
-function speakWord(w){
+function speakWord(w, auto){
   if(w == null) return;
   var clean = String(w).replace(/[\(\)\[\]]/g, ' ').replace(/\s+/g, ' ').trim();
   if(!clean) return;
-  if(isFormulaLike(clean)){ speakFormula(clean); return; }
-  speakText(clean, { lang: 'en-US' });
+  if(isFormulaLike(clean)){ speakFormula(clean, auto); return; }
+  speakText(clean, { lang: 'en-US', auto: auto === true });
 }
-function speakFormula(f){
+function speakFormula(f, auto){
   if(f == null || f === ''){ toast('该词条没有化学式'); return; }
   var spoken = chemSpoken(f);
   if(!spoken){ toast('这条化学式暂时无法朗读'); return; }
-  speakText(spoken, { lang: 'en-US' });
+  speakText(spoken, { lang: 'en-US', auto: auto === true });
 }
 function fmlBtn(f){
   if(!f) return '';
   return '<button class="mini" onclick="event.stopPropagation();speakFormula(\'' + String(f).replace(/'/g, "\\'") + '\')" title="朗读化学式">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 9.5a4 4 0 010 5"/></svg></button>';
 }
-function speakZh(zh){
+function speakZh(zh, auto){
   if(!zh) return;
-  speakText(String(zh).replace(/[\|｜]/g, ' '), { lang: 'zh-CN', quiet: true });
-  if(store.settings.sayZh && curAudio) { /* 中文固定走系统语音 */ }
+  speakText(String(zh).replace(/[\|｜]/g, ' '), { lang: 'zh-CN', quiet: true, auto: auto === true });
 }
 function autoSpeakCard(w, back){
   if(!w) return;
   var s = store.settings;
   if(back){
-    if(s.autoFormula !== false && w.f){ speakFormula(w.f); return; }
+    if(s.autoFormula !== false && w.f){ speakFormula(w.f, true); return; }
   }
   if(s.autoSpeak === false) return;
-  speakWord(w.w);
+  speakWord(w.w, true);
 }
 function sampleSpeak(kind){
   if(kind === 'formula') speakFormula('H2SO4');
@@ -1037,14 +1156,22 @@ function sampleSpeak(kind){
 function diagVoice(){
   var box = document.getElementById('voiceInfo');
   var lines = [];
-  if(!('speechSynthesis' in window)) lines.push('系统语音：浏览器不支持');
-  else lines.push('系统语音：' + voiceList.length + ' 个语音包，英文 ' + enVoiceList().length + ' 个');
-  lines.push('在线真人：检测中…');
+  if(!('speechSynthesis' in window)){
+    lines.push('系统语音：浏览器不支持（不影响发音，自动改用在线音频）');
+  }else{
+    lines.push('系统语音：' + voiceList.length + ' 个语音包，英文 ' + enVoiceList().length + ' 个');
+  }
+  lines.push('在线音源：测试中…');
   if(box) box.textContent = lines.join('　|　');
   playOnline('chemistry', function(ok){
-    if(ok){ onlineState = 'ok'; lines[1] = '在线真人：可用（' + (store.settings.accent === 'uk' ? '英式' : '美式') + '）'; }
-    else{ onlineState = 'fail'; onlineFailAt = Date.now(); lines[1] = '在线真人：不可用（将使用系统语音）'; }
-    lines.push('建议：' + (ok ? '自动模式即可获得真人发音' : (enVoiceList().length ? '已回退系统语音，可在语音角色中挑选更自然的美音' : '未检测到英文语音，请联网或安装英文语音包')));
+    if(ok){
+      onlineState = 'ok';
+      lines[1] = '在线音源：可用（当前 ' + (lastSrcName || '有道真人') + '，失败会自动换源）';
+    }else{
+      onlineState = 'fail';
+      lines[1] = '在线音源：暂时连不上（将回退浏览器语音）';
+    }
+    lines.push('建议：' + (ok ? '点发音按钮即可听到真人发音' : '请检查网络；手机首次点发音按钮也是解锁音频的关键一步'));
     if(box) box.textContent = lines.join('　|　');
   }, 0.02);
 }
@@ -1061,10 +1188,20 @@ function voiceBoot(){
       setTimeout(loadVoices, 350);
     }
   }catch(e){}
-  document.addEventListener('pointerdown', function warm(){
-    try{ if('speechSynthesis' in window) window.speechSynthesis.getVoices(); }catch(e){}
-    document.removeEventListener('pointerdown', warm);
-  });
+  function onGesture(){
+    unlockAudio();
+    if(pendingSpeak){
+      var p = pendingSpeak, seqAt = speakSeq;
+      pendingSpeak = null;
+      setTimeout(function(){
+        if(speakSeq === seqAt) speakText(p.text, { lang: p.lang, auto: true, quiet: true });
+      }, 260);
+    }
+  }
+  var ges = ['pointerdown', 'touchstart', 'click', 'keydown'];
+  for(var i = 0; i < ges.length; i++){
+    try{ document.addEventListener(ges[i], onGesture, true); }catch(e){}
+  }
 }
 
 /* ---------- 存储 ---------- */
@@ -1841,7 +1978,7 @@ function openSettings(){
   var html = '<h4><span>设置</span><button class="x" onclick="closeModal()">×</button></h4>'+
     '<div class="field"><label>发音音源</label>'+
       '<div class="segbtns" id="srcBtns">' + segBtn('auto', '自动 真人优先') + segBtn('online', '在线真人') + segBtn('system', '系统语音') + '</div>'+
-      '<div class="hint2">「自动」：联网时先用在线真人词典发音，失败立即回退系统语音；完全离线时直接使用系统语音包。</div></div>'+
+      '<div class="hint2">「自动」：优先使用在线真人音频（有道 / 百度 / Google 多源自动接力，某个源失败立刻换下一个源），全部连不上时才回退浏览器语音合成。微信、QQ 等不支持语音合成的手机浏览器也能正常发音。</div></div>'+
     '<div class="field"><label>语音角色（系统语音）</label><select id="setVoice"></select>'+
       '<div class="hint2">优先选择带「本地」标记的美音角色，发音更自然、离线也能用。</div></div>'+
     '<div class="field"><label>口音（在线真人）</label><select id="setAccent">'+

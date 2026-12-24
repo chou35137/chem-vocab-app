@@ -1294,6 +1294,10 @@ var SRC_FAIL_TTL = 10 * 60 * 1000;    // 同一 URL 失败后 10 分钟内跳过
 var lastGoodSrc = '';                 // 上次成功的源 key
 var lastSrcName = '';                 // 上次成功的源名称
 var audioUnlocked = false;
+var gestureSeen = false;               // 用户首次触碰前不自动发音（首次进页面保持安静）
+var SRC_DOWN = {};                    // 连续失败被临时屏蔽的音源：key -> 到期时间戳
+var SRC_FAIL_N = {};                  // 音源连续失败次数
+var PREF_CACHE = {};                  // 预加载音频缓存
 var unlockAt = 0;
 var unlockEl = null;
 var pendingSpeak = null;              // 自动播放被拦截时挂起的朗读
@@ -1311,15 +1315,15 @@ function ttsSources(text, isZh, accent){
   var q = encodeURIComponent(text);
   var list = [];
   if(isZh){
-    list.push({ key:'baidu_zh', name:'百度语音', ttl:6000, url:'https://fanyi.baidu.com/gettts?lan=zh&text=' + q + '&spd=4&source=web' });
-    list.push({ key:'youdao_zh', name:'有道真人', ttl:5000, url:'https://dict.youdao.com/dictvoice?type=2&audio=' + q });
-    list.push({ key:'google_zh', name:'Google 语音', ttl:2500, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + q });
+    list.push({ key:'baidu_zh', name:'百度语音', ttl:4500, url:'https://fanyi.baidu.com/gettts?lan=zh&text=' + q + '&spd=4&source=web' });
+    list.push({ key:'youdao_zh', name:'有道真人', ttl:2200, url:'https://dict.youdao.com/dictvoice?type=2&audio=' + q });
+    list.push({ key:'google_zh', name:'Google 语音', ttl:1100, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + q });
   }else{
     var type = (accent === 'uk') ? 1 : 2;
-    var yd = { key:'youdao' + type, name:(accent === 'uk' ? '有道真人（英式）' : '有道真人（美式）'), ttl:5000, url:'https://dict.youdao.com/dictvoice?type=' + type + '&audio=' + q };
-    var yd2 = { key:'youdao_alt', name:'有道真人（另一口音）', ttl:5000, url:'https://dict.youdao.com/dictvoice?type=' + (type === 1 ? 2 : 1) + '&audio=' + q };
-    var bd = { key:'baidu_en', name:'百度语音', ttl:6000, url:'https://fanyi.baidu.com/gettts?lan=en&text=' + q + '&spd=3&source=web' };
-    var gg = { key:'google_en', name:'Google 语音', ttl:2500, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q };
+    var yd = { key:'youdao' + type, name:(accent === 'uk' ? '有道真人（英式）' : '有道真人（美式）'), ttl:2200, url:'https://dict.youdao.com/dictvoice?type=' + type + '&audio=' + q };
+    var yd2 = { key:'youdao_alt', name:'有道真人（另一口音）', ttl:2200, url:'https://dict.youdao.com/dictvoice?type=' + (type === 1 ? 2 : 1) + '&audio=' + q };
+    var bd = { key:'baidu_en', name:'百度语音', ttl:4500, url:'https://fanyi.baidu.com/gettts?lan=en&text=' + q + '&spd=3&source=web' };
+    var gg = { key:'google_en', name:'Google 语音', ttl:1100, url:'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=' + q };
     /* 有道对超长词、括号罗马数字词、以及内置清单里的词会返回 500，这些词先走百度，第一次尝试就出声 */
     var preferBaidu = (text.length > 18) || (BAIDU_FIRST[sayKey(text)] === 1) || /[\(\)\[\]\{\},]/.test(text);
     if(preferBaidu){ list = [bd, yd, yd2, gg]; }
@@ -1392,6 +1396,28 @@ function playMedia(url, cb, volOverride, timeoutMs){
   }catch(e){ finish(false, 'exception'); }
 }
 
+/* 预加载当前词/下一个词的首选音源，点下去就出声（每词最多缓存 10 条） */
+function prefetchAudio(text){
+  try{
+    var t = String(text == null ? '' : text).trim();
+    if(!t) return;
+    var list = ttsSources(t, hasCJK(t), store.settings.accent || 'us');
+    for(var i = 0; i < list.length && i < 1; i++){
+      var src = list[i];
+      if(!src || PREF_CACHE[src.url]) continue;
+      if(SRC_DOWN[src.key] && Date.now() < SRC_DOWN[src.key]) continue;
+      var el = new Audio();
+      el.preload = 'auto';
+      el.muted = true;
+      el.src = src.url;
+      try{ el.load && el.load(); }catch(e){}
+      PREF_CACHE[src.url] = el;
+    }
+    var ks = []; for(var k in PREF_CACHE){ if(PREF_CACHE.hasOwnProperty(k)) ks.push(k); }
+    while(ks.length > 10){ try{ var dead = PREF_CACHE[ks.shift()]; if(dead){ dead.src = ''; } }catch(e){} }
+  }catch(e){}
+}
+
 /* 沿接力链依次尝试，任一成功即停；全部失败回传 blocked 标记 */
 function playOnline(text, cb, volOverride, opts){
   opts = opts || {};
@@ -1402,11 +1428,14 @@ function playOnline(text, cb, volOverride, opts){
   function next(){
     if(i >= list.length){ cb(false, { blocked:blocked, tried:tried }); return; }
     var src = list[i++];
+    if(SRC_DOWN[src.key] && Date.now() < SRC_DOWN[src.key]){ next(); return; }
     if(SRC_FAIL[src.url] && (Date.now() - SRC_FAIL[src.url]) < SRC_FAIL_TTL){ next(); return; }
     tried.push(src.name);
     playMedia(src.url, function(ok, reason){
       if(ok){
         try{ delete SRC_FAIL[src.url]; }catch(e){ SRC_FAIL[src.url] = 0; }
+        SRC_FAIL_N[src.key] = 0;
+        try{ delete SRC_DOWN[src.key]; }catch(e){ SRC_DOWN[src.key] = 0; }
         lastGoodSrc = src.key;
         lastSrcName = src.name;
         onlineState = 'ok';
@@ -1415,6 +1444,9 @@ function playOnline(text, cb, volOverride, opts){
       }
       if(reason === 'blocked'){ blocked = true; cb(false, { blocked:true, tried:tried }); return; }
       SRC_FAIL[src.url] = Date.now();
+      /* 某个音源连续 3 次失败（比如网络里根本到不了 Google）→ 5 分钟内直接跳过它，不再每次白等 */
+      SRC_FAIL_N[src.key] = (SRC_FAIL_N[src.key] || 0) + 1;
+      if(SRC_FAIL_N[src.key] >= 3) SRC_DOWN[src.key] = Date.now() + 5 * 60 * 1000;
       /* 有道真人音源给不出音频（返回 500）→ 记住该词，下次直接先走百度 */
       if(/^youdao/.test(src.key)) learnBaiduFirst(t);
       next();
@@ -1553,6 +1585,7 @@ function speakZh(zh, auto){
 }
 function autoSpeakCard(w, back){
   if(!w) return;
+  if(!gestureSeen) return;   /* 首次进入页面还没触碰过：先不自动发音 */
   var s = store.settings;
   if(back){
     if(s.autoFormula !== false && w.f){ speakFormula(w.f, true); return; }
@@ -1602,6 +1635,7 @@ function voiceBoot(){
     }
   }catch(e){}
   function onGesture(){
+    gestureSeen = true;
     unlockAudio();
     if(pendingSpeak){
       var p = pendingSpeak, seqAt = speakSeq;
@@ -1887,6 +1921,8 @@ function renderCard(){
   var box = $('stageCard');
   if(!queue.length){ box.innerHTML = '<div class="empty">当前范围没有单词</div>'; return; }
   var w = queue[qpos % queue.length];
+  prefetchAudio(w.w);
+  if(queue.length > 1) prefetchAudio(queue[(qpos + 1) % queue.length].w);
   var s = store.srs[w.w.toLowerCase()];
   var badge = !s ? '新词' : (s.ivl>=21 ? '已掌握' : '复习');
   var html = ''+
@@ -2322,7 +2358,7 @@ function renderRevCard(){
   }
   html += '</div>';
   box.innerHTML = html;
-  if(!revFlipState && store.settings.autoSpeak !== false) speakWord(w.w);
+  if(!revFlipState && store.settings.autoSpeak !== false && gestureSeen) speakWord(w.w);
 }
 var revFlipState = false;
 function revFlip(){ revFlipState = !revFlipState; renderRevCard(); }

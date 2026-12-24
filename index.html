@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1220">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>化学背单词 · Chemistry Vocab</title>
+<title>化学专业词汇 · Chemistry Vocab</title>
 <style>
 :root{--bg:#0b1220;--panel:#131c2e;--panel2:#182335;--txt:#e8eefc;--dim:#8ea0bd;--line:#243350;--acc:#38d39f;--acc2:#5aa9ff;--warn:#ffb454;--bad:#ff6b6b;--shadow:0 10px 30px rgba(0,0,0,.35)}
 html[data-theme="light"]{--bg:#f4f7fc;--panel:#fff;--panel2:#eef3fb;--txt:#101a2c;--dim:#64748b;--line:#dbe4f2;--acc:#0e9f72;--acc2:#2563eb;--warn:#c27708;--bad:#dc2626;--shadow:0 8px 24px rgba(23,43,77,.10)}
@@ -193,7 +193,7 @@ padding:10px 18px;border-radius:12px;font-size:12.5px;z-index:200;opacity:0;poin
   <header class="topbar">
     <div class="brand">
       <span class="logo">Ch</span>
-      <div><b>化学背单词</b><small>Chemistry Vocab</small></div>
+      <div><b>化学专业词汇</b><small>Chemistry Vocab</small></div>
     </div>
     <div class="topbtns">
       <button class="icon" onclick="toggleTheme()" title="切换主题" aria-label="切换主题">
@@ -210,7 +210,7 @@ padding:10px 18px;border-radius:12px;font-size:12.5px;z-index:200;opacity:0;poin
   <section class="view active" id="view-learn">
     <div class="seg" id="seg">
       <button data-m="card" class="on">刷词卡</button>
-      <button data-m="quiz">选择题</button>
+      <button data-m="quiz">写英语</button>
       <button data-m="spell">拼写</button>
     </div>
     <div class="catbar" id="catbar"></div>
@@ -867,7 +867,7 @@ p-nitrotoluene|Cc1ccc([N+](=O)[O-])cc1|0
 
 </script>
 <script>
-/* ========== 化学背单词 · 单文件应用 ========== */
+/* ========== 化学专业词汇 · 单文件应用 ========== */
 'use strict';
 var LS_KEY = 'chem_vocab_v2';
 var store = { settings:{autoSpeak:true, autoFormula:true, sayZh:false, sound:false, dailyNew:20, dailyReview:100, theme:'dark',
@@ -1903,140 +1903,216 @@ function gradeCard(q){
 }
 function nextCard(){ qpos++; flipped = false; if(qpos >= queue.length) qpos = 0; renderCard(); }
 
-/* ---------- 选择题 ---------- */
+/* ---------- 写英语（词库词 + 随机有机/无机化合物命名） ---------- */
 var quiz = null;
 function startQuiz(){
   applyCat();
   quiz = { total:0, right:0, wrong:0, q:null };
   renderQuiz();
 }
-/* 选项结构渲染：优先键线式 SVG，无结构图用化学式/基团文本，均不可用返回空串 */
-function optKey(x){
-  if(!x) return '';
-  var smi = smiOf(x);
-  if(smi && structSvg(smi)) return 's:' + smi;
-  if(x.f) return 'f:' + String(x.f).replace(/[()\s·,，]/g, '');
-  return '';
+
+/* ===== 随机化合物命名生成器：无机离子化合物 + 有机直链同系物 ===== */
+var WQ_CAT = [
+  {en:'sodium', sym:'Na', z:1, zh:'钠'},
+  {en:'potassium', sym:'K', z:1, zh:'钾'},
+  {en:'lithium', sym:'Li', z:1, zh:'锂'},
+  {en:'cesium', sym:'Cs', z:1, zh:'铯'},
+  {en:'rubidium', sym:'Rb', z:1, zh:'铷'},
+  {en:'silver', sym:'Ag', z:1, zh:'银'},
+  {en:'ammonium', sym:'NH4', z:1, zh:'铵'},
+  {en:'calcium', sym:'Ca', z:2, zh:'钙'},
+  {en:'magnesium', sym:'Mg', z:2, zh:'镁'},
+  {en:'barium', sym:'Ba', z:2, zh:'钡'},
+  {en:'strontium', sym:'Sr', z:2, zh:'锶'},
+  {en:'zinc', sym:'Zn', z:2, zh:'锌'},
+  {en:'aluminum', sym:'Al', z:3, zh:'铝'}
+];
+var WQ_AN = [
+  {en:'chloride', f:'Cl', z:1, zh:'氯化'},
+  {en:'bromide', f:'Br', z:1, zh:'溴化'},
+  {en:'iodide', f:'I', z:1, zh:'碘化'},
+  {en:'fluoride', f:'F', z:1, zh:'氟化'},
+  {en:'oxide', f:'O', z:2, zh:'氧化'},
+  {en:'sulfide', f:'S', z:2, zh:'硫化'},
+  {en:'hydroxide', f:'OH', z:1, zh:'氢氧化'},
+  {en:'sulfate', f:'SO4', z:2, zh:'硫酸'},
+  {en:'sulfite', f:'SO3', z:2, zh:'亚硫酸'},
+  {en:'carbonate', f:'CO3', z:2, zh:'碳酸'},
+  {en:'nitrate', f:'NO3', z:1, zh:'硝酸'},
+  {en:'nitrite', f:'NO2', z:1, zh:'亚硝酸'},
+  {en:'phosphate', f:'PO4', z:3, zh:'磷酸'},
+  {en:'chlorate', f:'ClO3', z:1, zh:'氯酸'},
+  {en:'perchlorate', f:'ClO4', z:1, zh:'高氯酸'},
+  {en:'permanganate', f:'MnO4', z:1, zh:'高锰酸'},
+  {en:'acetate', f:'CH3COO', z:1, zh:'乙酸'},
+  {en:'cyanide', f:'CN', z:1, zh:'氰化'},
+  {en:'bicarbonate', f:'HCO3', z:1, zh:'碳酸氢'}
+];
+var WQ_PRE = [
+  {n:1, p:'meth', zh:'甲'}, {n:2, p:'eth', zh:'乙'}, {n:3, p:'prop', zh:'丙'},
+  {n:4, p:'but', zh:'丁'}, {n:5, p:'pent', zh:'戊'}, {n:6, p:'hex', zh:'己'},
+  {n:7, p:'hept', zh:'庚'}, {n:8, p:'oct', zh:'辛'}, {n:9, p:'non', zh:'壬'}, {n:10, p:'dec', zh:'癸'}
+];
+/* 英文名比对：忽略大小写、空格、连字符与括号 */
+function wqNorm(x){ return String(x == null ? '' : x).toLowerCase().replace(/[^a-z0-9]/g, ''); }
+function wqGCD(a, b){ while(b){ var t = a % b; a = b; b = t; } return a; }
+function wqWrap(sym, n){
+  if(n <= 1) return sym;
+  var simple = /^[A-Z][a-z]?$/.test(sym);
+  return (simple ? sym : '(' + sym + ')') + n;
 }
-function optStructHTML(x){
-  if(!x) return '';
-  var smi = smiOf(x);
-  var svg = smi ? structSvg(smi) : '';
-  if(svg) return '<span class="opt-simg">' + svg + '</span>';
-  if(x.f) return '<span class="opt-fml">' + fml(x.f) + '</span>';
-  return '';
+function wqSalt(){
+  var c = WQ_CAT[Math.floor(Math.random()*WQ_CAT.length)];
+  var a = WQ_AN[Math.floor(Math.random()*WQ_AN.length)];
+  var g = wqGCD(c.z, a.z);
+  var nc = a.z / g, na = c.z / g;
+  var en = c.en + ' ' + a.en;
+  var ans = [en];
+  if(en.indexOf('aluminum') === 0) ans.push(en.replace('aluminum', 'aluminium'));
+  return { kind:'无机化合物', en:en, ans:ans, zh:a.zh + c.zh, f:wqWrap(c.sym, nc) + wqWrap(a.f, na) };
 }
-function lowKey(w){ return String((w && w.w) || '').toLowerCase(); }
-/* 题型一选项：四个英文名称 */
-function buildTextOpts(w){
-  var self = lowKey(w);
-  var seen = {}; seen[self] = 1;
-  var opts = [w];
-  function fill(list){
-    pick(list, 60).forEach(function(o){
-      if(opts.length >= 4 || !o) return;
-      var k = lowKey(o);
-      if(!k || seen[k]) return;
-      seen[k] = 1; opts.push(o);
-    });
+function wqC(n){ return n === 1 ? 'C' : 'C' + n; }
+function wqOrganic(){
+  var pre = WQ_PRE[Math.floor(Math.random()*WQ_PRE.length)];
+  var n = pre.n, p = pre.p, z = pre.zh;
+  var pool = ['alkane','ene','yne','ol','al','acid','amine','amine','nitrile','amide','halo'];
+  var cls = pool[Math.floor(Math.random()*pool.length)];
+  var f2 = 2 * n;
+  if(cls === 'alkane'){
+    return { kind:'有机化合物', en:p + 'ane', ans:[p + 'ane'], zh:z + '烷', f:wqC(n) + 'H' + (f2 + 2) };
   }
-  fill(pool.filter(function(x){ return lowKey(x) !== self; }));
-  if(opts.length < 4) fill(WORDS.filter(function(x){ return lowKey(x) !== self; }));
-  return opts;
-}
-/* 题型二选项：四个结构（SVG 或化学式文本），保证不出现空白选项 */
-function buildStructOpts(w){
-  var self = lowKey(w);
-  var wk = optKey(w);
-  if(!wk) return null;
-  var seen = {}; seen[wk] = 1;
-  var opts = [w];
-  function fill(list){
-    pick(list, 80).forEach(function(o){
-      if(opts.length >= 4 || !o) return;
-      if(lowKey(o) === self) return;
-      var k = optKey(o);
-      if(!k || seen[k]) return;
-      seen[k] = 1; opts.push(o);
-    });
+  if(cls === 'ene'){
+    if(n < 2) return null;
+    if(n <= 3) return { kind:'有机化合物', en:p + 'ene', ans:[p + 'ene'], zh:z + '烯', f:wqC(n) + 'H' + f2 };
+    return { kind:'有机化合物', en:p + '-1-ene', ans:[p + '-1-ene', '1-' + p + 'ene', p + 'ene'], zh:'1-' + z + '烯', f:wqC(n) + 'H' + f2 };
   }
-  fill(pool.filter(function(x){ return lowKey(x) !== self; }));
-  if(opts.length < 4) fill(WORDS.filter(function(x){ return lowKey(x) !== self; }));
-  return opts.length >= 4 ? opts : null;
+  if(cls === 'yne'){
+    if(n < 2) return null;
+    if(n <= 3) return { kind:'有机化合物', en:p + 'yne', ans:[p + 'yne'], zh:z + '炔', f:wqC(n) + 'H' + (f2 - 2) };
+    return { kind:'有机化合物', en:p + '-1-yne', ans:[p + '-1-yne', '1-' + p + 'yne', p + 'yne'], zh:'1-' + z + '炔', f:wqC(n) + 'H' + (f2 - 2) };
+  }
+  if(cls === 'ol'){
+    var ol = n <= 2 ? p + 'anol' : p + 'an-1-ol';
+    var ola = n <= 2 ? [p + 'anol'] : [p + 'an-1-ol', '1-' + p + 'anol', p + 'anol'];
+    return { kind:'有机化合物', en:ol, ans:ola, zh:(n <= 2 ? '' : '1-') + z + '醇', f:wqC(n) + 'H' + (f2 + 2) + 'O' };
+  }
+  if(cls === 'al'){
+    return { kind:'有机化合物', en:p + 'anal', ans:[p + 'anal'], zh:z + '醛', f:wqC(n) + 'H' + f2 + 'O' };
+  }
+  if(cls === 'acid'){
+    return { kind:'有机化合物', en:p + 'anoic acid', ans:[p + 'anoic acid'], zh:z + '酸', f:wqC(n) + 'H' + f2 + 'O2' };
+  }
+  if(cls === 'amine'){
+    var am = n <= 2 ? p + 'anamine' : p + 'an-1-amine';
+    var ama = n <= 2 ? [p + 'anamine'] : [p + 'an-1-amine', '1-' + p + 'anamine', p + 'anamine'];
+    return { kind:'有机化合物', en:am, ans:ama, zh:(n <= 2 ? '' : '1-') + z + '胺', f:wqC(n) + 'H' + (f2 + 3) + 'N' };
+  }
+  if(cls === 'nitrile'){
+    if(n < 2) return null;
+    return { kind:'有机化合物', en:p + 'anenitrile', ans:[p + 'anenitrile', p + 'anonitrile'], zh:z + '腈', f:wqC(n) + 'H' + (f2 - 1) + 'N' };
+  }
+  if(cls === 'amide'){
+    return { kind:'有机化合物', en:p + 'anamide', ans:[p + 'anamide'], zh:z + '酰胺', f:wqC(n) + 'H' + (f2 + 1) + 'NO' };
+  }
+  if(cls === 'halo'){
+    var isCl = Math.random() < 0.5;
+    var h = isCl ? 'chlor' : 'brom', hz = isCl ? '氯' : '溴';
+    var hn = n <= 2 ? (h + 'o' + p + 'ane') : ('1-' + h + 'o' + p + 'ane');
+    var hna = n <= 2 ? [h + 'o' + p + 'ane'] : ['1-' + h + 'o' + p + 'ane'];
+    return { kind:'有机化合物', en:hn, ans:hna, zh:(n <= 2 ? '' : '1-') + hz + z + '烷', f:wqC(n) + 'H' + (f2 + 1) + (isCl ? 'Cl' : 'Br') };
+  }
+  return null;
 }
-function buildQuiz(){
+function wqGen(){
+  if(Math.random() < 0.5){
+    var s1 = wqSalt();
+    if(s1) return s1;
+  }
+  var o = wqOrganic();
+  if(o) return o;
+  return wqSalt();
+}
+/* 词库词 → 写英语题目（按可用线索随机取题干：中文名 / 分子式 / 结构式） */
+function wqLibItem(w){
+  var kinds = ['zh'];
+  if(w.f) kinds.push('formula');
+  if(smiOf(w) && structSvg(smiOf(w))) kinds.push('struct');
+  var k = kinds[Math.floor(Math.random()*kinds.length)];
+  return { w:w, en:w.w, zh:w.zh, f:w.f, prompt:k, ans:[w.w], gen:null };
+}
+function wqNewQ(){
+  if(Math.random() < 0.4){
+    var g = wqGen();
+    if(g){
+      var kinds = ['zh'];
+      if(g.f) kinds.push('formula');
+      return { w:null, en:g.en, zh:g.zh, f:g.f, prompt:kinds[Math.floor(Math.random()*kinds.length)], ans:g.ans, gen:g };
+    }
+  }
   var w = (queue.length && Math.random() < 0.35) ? queue[Math.floor(Math.random()*queue.length)] : pool[Math.floor(Math.random()*pool.length)];
-  if(!w) w = WORDS[0];
-  var kind = Math.random() < 0.5 ? 0 : 1; // 0 结构/文字→英文  1 英文→结构
-  var opts = null;
-  if(kind === 1) opts = buildStructOpts(w);
-  if(!opts){ kind = 0; opts = buildTextOpts(w); }
-  quiz.q = { w:w, kind:kind, opts:shuffle(opts), picked:null };
-  return quiz.q;
+  if(!w) w = WORDS[Math.floor(Math.random()*WORDS.length)];
+  return wqLibItem(w);
+}
+function wqPromptHTML(q){
+  if(q.prompt === 'struct' && q.w) return '<div class="qtag">看结构式，写出英文名称</div>' + structHTML(q.w, { quiz:1 });
+  if(q.prompt === 'formula' && q.f) return '<div class="qtag">看化学式，写出英文名称</div><div class="qtext">' + fml(q.f) + '</div>';
+  if(q.w && !q.f) return '<div class="qtag">看中文释义，写出英文词汇</div><div class="qtext">' + esc(q.zh) + '</div>';
+  return '<div class="qtag">看中文名称，写出英文名称</div><div class="qtext">' + esc(q.zh) + '</div>';
+}
+function wqHintText(q){
+  return String(q.ans[0] || '').split(/\s+/).map(function(x){
+    return x.split('').map(function(ch, i){ return i < 2 ? ch : '_'; }).join('');
+  }).join(' / ');
+}
+function wqCheckAns(q, v){
+  var nv = wqNorm(v);
+  if(!nv) return false;
+  for(var i = 0; i < q.ans.length; i++){ if(wqNorm(q.ans[i]) === nv) return true; }
+  return false;
+}
+function wqFeedbackHTML(q){
+  var ok = q.ok;
+  var html = '<div class="fb ' + (ok ? 'ok' : 'no') + '">' + (ok ? '回答正确' : '正确英文：<b>' + esc(q.ans[0]) + '</b>') +
+    '<div class="ansrow"><span class="ansl">参考</span><span class="answ">' + esc(q.ans[0]) + '</span>' +
+    (q.zh ? '<span class="ansz">' + esc(q.zh) + '</span>' : '') +
+    (q.f ? '<span class="fml">' + fml(q.f) + '</span>' : '') + '</div>' +
+    (q.w && q.prompt !== 'struct' && smiOf(q.w) && structSvg(smiOf(q.w)) ? '<div class="ansstruct">' + structHTML(q.w, { onCard:1 }) + '</div>' : '') +
+    (q.w && q.w.note ? '<div class="ansnote">' + esc(q.w.note) + '</div>' : '') +
+    (q.gen ? '<div class="ansnote">随机生成的化合物命名题 · ' + esc(q.gen.kind) + '</div>' : '') +
+    '</div>';
+  return html;
 }
 function renderQuiz(){
   var box = $('stageQuiz');
-  if(!pool.length || !WORDS.length){ box.innerHTML='<div class="empty">当前范围没有单词</div>'; return; }
-  var q = quiz.q || buildQuiz();
-  var w = q.w;
-  var head = '';
-  var optsCls = 'opts';
-  if(q.kind === 1){
-    optsCls += ' struct-opts';
-    head = '<div class="qtag">看英文名称，选出对应结构</div><div class="qtext">'+esc(w.w)+'</div>';
+  if(!pool.length || !WORDS.length){ box.innerHTML = '<div class="empty">当前范围没有单词</div>'; return; }
+  var q = quiz.q || (quiz.q = wqNewQ());
+  var html = '<div class="qhead"><span>答对 ' + quiz.right + ' · 答错 ' + quiz.wrong + '</span><span>共 ' + quiz.total + ' 题</span></div>' +
+    '<div class="qbox">' + wqPromptHTML(q) + '</div>';
+  if(!q.checked){
+    html += '<div style="margin-top:12px"><input type="text" id="quizInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="写出英文名称" value="' + esc(q.val || '') + '" onkeydown="if(event.key===\'Enter\')checkQuiz()"></div>' +
+      '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-block" onclick="checkQuiz()">提交</button>' +
+      '<button class="btn btn-ghost" style="max-width:84px" onclick="hintQuiz()">提示</button></div>';
   }else{
-    var smi = smiOf(w);
-    var svg = smi ? structSvg(smi) : '';
-    if(svg){
-      head = '<div class="qtag">看结构式，选出对应英文名称</div>' + structHTML(w, {quiz:1});
-    }else{
-      head = '<div class="qtag">看释义与化学式，选出对应英文名称</div>'+
-        '<div class="qtext">'+esc(w.zh)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'');
-    }
-  }
-  var html = '<div class="qhead"><span>答对 '+quiz.right+' · 答错 '+quiz.wrong+'</span><span>共 '+quiz.total+' 题</span></div>'+
-    '<div class="qbox">'+head+'</div><div class="'+optsCls+'">';
-  var keys = ['A','B','C','D'];
-  q.opts.forEach(function(o, i){
-    var cls = 'opt';
-    if(q.kind === 1) cls += ' opt-s';
-    if(q.picked){
-      if(o === w) cls += ' right';
-      else if(o === q.picked) cls += ' wrong';
-    }
-    var body;
-    if(q.kind === 1){
-      body = optStructHTML(o) || '<span class="opt-fml">'+esc(o.zh || o.w)+'</span>';
-      html += '<button class="'+cls+'" onclick="pickOpt('+i+')"><span class="k">'+keys[i]+'</span>'+body+'</button>';
-    }else{
-      body = esc(o.w);
-      html += '<button class="'+cls+'" onclick="pickOpt('+i+')"><span class="k">'+keys[i]+'</span><span>'+body+'</span></button>';
-    }
-  });
-  html += '</div>';
-  if(q.picked){
-    var ok = q.picked === w;
-    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'回答正确':'回答错误')+
-      '<div class="ansrow"><span class="ansl">正确答案</span><span class="answ">'+esc(w.w)+'</span>'+
-      (w.zh?'<span class="ansz">'+esc(w.zh)+'</span>':'')+
-      (w.f?'<span class="fml">'+fml(w.f)+'</span>':'')+'</div>'+
-      (q.kind === 1 && smiOf(w) ? '<div class="ansstruct">'+structHTML(w, {onCard:1})+'</div>' : '')+
-      (w.note?'<div class="ansnote">'+esc(w.note)+'</div>':'')+'</div>'+
-      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextQuiz()">下一题</button></div>';
+    html += wqFeedbackHTML(q) +
+      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextQuiz()">下一题</button>' +
+      (q.w ? '<button class="btn btn-ghost" style="max-width:84px" onclick="speakWord(\'' + String(q.en).replace(/'/g, "\\'") + '\')">听音</button>' : '') +
+      '</div>';
   }
   box.innerHTML = html;
+  var inp = $('quizInput'); if(inp) inp.focus();
 }
-function pickOpt(i){
-  if(!quiz.q || quiz.q.picked) return;
-  var q = quiz.q, w = q.w;
-  if(!q.opts[i]) return;
-  q.picked = q.opts[i];
-  var ok = q.picked === w;
+function checkQuiz(){
+  var inp = $('quizInput'); if(!inp || !quiz.q || quiz.q.checked) return;
+  var q = quiz.q, v = inp.value;
+  if(!String(v).trim()) return;
+  var ok = wqCheckAns(q, v);
+  q.checked = true; q.ok = ok; q.val = v;
   quiz.total++;
-  if(ok){ quiz.right++; grade(w, 2); } else { quiz.wrong++; grade(w, 0); }
+  if(ok){ quiz.right++; if(q.w) grade(q.w, 2); } else { quiz.wrong++; if(q.w) grade(q.w, 0); }
   renderChip();
   renderQuiz();
 }
+function hintQuiz(){ if(!quiz || !quiz.q) return; toast('提示：' + wqHintText(quiz.q)); }
 function nextQuiz(){ quiz.q = null; renderQuiz(); }
 
 /* ---------- 拼写测验 ---------- */
@@ -2231,24 +2307,43 @@ function renderTest(){
   var total = WORDS.length;
   box.innerHTML = '<div class="panel">'+
     '<h3>单词量自测</h3>'+
-    '<div class="muted">从内置 + 自建词库（共 '+total+' 条）中按难度分层抽取题目，覆盖无机化学、有机化学与化学式基团。共分 5 个难度层，每层 5 题，答完给出词汇量估算与分层正确率。</div>'+
+    '<div class="muted">全部题目为<b>写英语</b>：给出中文名称、分子式或结构式，直接写出英文名称。题目由「词库内单词」按难度分层抽取 5 层 × 5 题，另加 5 道随机生成的有机/无机化合物命名拓展题（不计入词汇量估算）。</div>'+
     '<div class="grid2" style="margin-top:14px">'+
-      '<div class="stat b"><b>25</b><span>题目数</span></div>'+
-      '<div class="stat g"><b>5</b><span>难度层</span></div>'+
+      '<div class="stat b"><b>25</b><span>词库分层题</span></div>'+
+      '<div class="stat g"><b>5</b><span>随机化合物题</span></div>'+
     '</div>'+
     '<div style="margin-top:16px"><button class="btn btn-primary btn-block" onclick="startTest()">开始测试</button></div>'+
     '<div class="hint2">估算逻辑：把词库按难度排序切成 5 层，用每层正确率 × 该层词数求和，得到掌握词汇量。样本量小，结果仅供参考。</div>'+
   '</div>';
 }
 function startTest(){
-  var sorted = WORDS.slice().sort(function(a,b){ return diffScore(a)-diffScore(b); });
+  applyCat();
+  var src = WORDS.slice();
+  var sorted = src.sort(function(a,b){ return diffScore(a)-diffScore(b); });
   var per = Math.ceil(sorted.length/5);
   var tiers = [];
   for(var i=0;i<5;i++) tiers.push(sorted.slice(i*per, (i+1)*per));
   var qs = [];
   tiers.forEach(function(t, ti){
-    pick(t, Math.min(5, t.length)).forEach(function(w){ qs.push({w:w, tier:ti, picked:null}); });
+    pick(t, Math.min(5, t.length)).forEach(function(w){
+      var it = wqLibItem(w);
+      it.tier = ti;
+      qs.push(it);
+    });
   });
+  for(var k=0;k<5;k++){
+    var g = wqGen();
+    var it2;
+    if(g){
+      var kinds = ['zh'];
+      if(g.f) kinds.push('formula');
+      it2 = { w:null, en:g.en, zh:g.zh, f:g.f, prompt:kinds[Math.floor(Math.random()*kinds.length)], ans:g.ans, gen:g };
+    }else{
+      it2 = wqLibItem(pool[Math.floor(Math.random()*pool.length)] || WORDS[Math.floor(Math.random()*WORDS.length)]);
+    }
+    it2.tier = -1;
+    qs.push(it2);
+  }
   tst = { state:'run', qs:qs, i:0, tiers:tiers, per:per };
   renderTestQ();
 }
@@ -2256,52 +2351,47 @@ function renderTestQ(){
   var box = $('testStage');
   var q = tst.qs[tst.i];
   if(!q){ tst.state='done'; renderTestResult(); return; }
-  var w = q.w;
-  var opts = [w];
-  var cand = pick(WORDS.filter(function(x){ return x.w!==w.w; }), 16);
-  var i2 = 0;
-  while(opts.length < 4 && i2 < cand.length){
-    var o = cand[i2++];
-    if(!opts.some(function(x){ return x.zh===o.zh; })) opts.push(o);
-  }
-  opts = shuffle(opts);
-  tst.curOpts = opts;
-  var html = '<div class="qhead"><span>第 '+(tst.i+1)+' / '+tst.qs.length+' 题</span><span>难度层 '+(q.tier+1)+'/5</span></div>'+
-    '<div class="qbox"><div class="qtag">选出正确释义</div><div class="qtext">'+esc(w.w)+'</div>'+(w.f?'<div class="qfml">'+fml(w.f)+'</div>':'')+structHTML(w)+'</div><div class="opts">';
-  opts.forEach(function(o, i){
-    var cls = 'opt';
-    if(q.picked){
-      if(o.zh === w.zh) cls += ' right';
-      else if(o.zh === q.picked.zh) cls += ' wrong';
-    }
-    html += '<button class="'+cls+'" onclick="pickTest('+i+')"><span class="k">'+['A','B','C','D'][i]+'</span><span>'+esc(o.zh)+'</span></button>';
-  });
-  html += '</div>';
-  if(q.picked){
-    var ok = q.picked.zh === w.zh;
-    html += '<div class="fb '+(ok?'ok':'no')+'">'+(ok?'正确':('正确答案：'+esc(w.zh)))+'</div>'+
-      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextTestQ()">下一题</button></div>';
+  var html = '<div class="qhead"><span>第 '+(tst.i+1)+' / '+tst.qs.length+' 题</span><span>'+(q.tier < 0 ? '随机化合物' : ('难度层 '+(q.tier+1)+'/5'))+'</span></div>'+
+    '<div class="qbox">'+wqPromptHTML(q)+'</div>';
+  if(!q.checked){
+    html += '<div style="margin-top:12px"><input type="text" id="testInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="写出英文名称" value="'+esc(q.val || '')+'" onkeydown="if(event.key===\'Enter\')checkTest()"></div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn btn-primary btn-block" onclick="checkTest()">提交</button>'+
+      '<button class="btn btn-ghost" style="max-width:84px" onclick="hintTest()">提示</button></div>';
+  }else{
+    html += wqFeedbackHTML(q)+
+      '<div class="row" style="margin-top:12px"><button class="btn btn-primary btn-block" onclick="nextTestQ()">'+(tst.i+1 >= tst.qs.length ? '查看结果' : '下一题')+'</button></div>';
   }
   box.innerHTML = html;
+  var inp = $('testInput'); if(inp) inp.focus();
 }
-function pickTest(i){
+function checkTest(){
+  var inp = $('testInput'); if(!inp || !tst || tst.state !== 'run') return;
   var q = tst.qs[tst.i];
-  if(q.picked) return;
-  var opts = tst.curOpts || [];
-  var chosen = opts[i] || { zh:'' };
-  var w = q.w;
-  q.picked = chosen;
-  var ok = chosen.zh === w.zh;
-  if(ok){ grade(w, 2); } else { grade(w, 0); }
+  if(!q || q.checked) return;
+  var v = inp.value;
+  if(!String(v).trim()) return;
+  var ok = wqCheckAns(q, v);
+  q.checked = true; q.ok = ok; q.val = v;
+  if(q.w) grade(q.w, ok ? 2 : 0);
   renderTestQ();
+}
+function hintTest(){
+  if(!tst || tst.state !== 'run') return;
+  var q = tst.qs[tst.i];
+  if(!q) return;
+  toast('提示：'+wqHintText(q));
 }
 function nextTestQ(){ tst.i++; if(tst.i >= tst.qs.length){ tst.state='done'; renderTestResult(); } else renderTestQ(); }
 function renderTestResult(){
   var box = $('testStage');
   var tierHit = [0,0,0,0,0], tierTot = [0,0,0,0,0];
+  var extHit = 0, extTot = 0, allRight = 0;
   tst.qs.forEach(function(q){
+    var ok = !!(q.checked && q.ok);
+    if(ok) allRight++;
+    if(q.tier < 0){ extTot++; if(ok) extHit++; return; }
     tierTot[q.tier]++;
-    if(q.picked && q.picked.zh === q.w.zh) tierHit[q.tier]++;
+    if(ok) tierHit[q.tier]++;
   });
   var est = 0;
   for(var i=0;i<5;i++){
@@ -2309,7 +2399,6 @@ function renderTestResult(){
     var rate = tierTot[i] ? tierHit[i]/tierTot[i] : 0;
     est += size*rate;
   }
-  var allRight = tierHit.reduce(function(a,b){ return a+b; },0);
   var html = '<div class="panel center"><h3 style="justify-content:space-between">测试结果 <span class="badge">仅供参考</span></h3>'+
     '<div class="big" style="color:var(--acc)">'+Math.round(est)+'</div>'+
     '<div class="muted">估算已掌握词条数（词库总量 '+WORDS.length+'）</div>'+
@@ -2322,7 +2411,12 @@ function renderTestResult(){
     var r = tierTot[j] ? Math.round(tierHit[j]/tierTot[j]*100) : 0;
     html += '<div class="trow"><span class="tn">第 '+(j+1)+' 层</span><div class="tb"><i style="width:'+r+'%"></i></div><span class="tv">'+r+'%（'+tierHit[j]+'/'+tierTot[j]+'）</span></div>';
   }
-  html += '</div><div class="hint2">低层全对、高层全错，说明基础扎实但长词与专业命名法还需要补；建议用「刷词卡」按「有机-基团」「无机-酸」等分类专项攻克。</div></div>';
+  html += '</div>';
+  if(extTot){
+    var er = Math.round(extHit/Math.max(1,extTot)*100);
+    html += '<div class="trow" style="margin-top:10px"><span class="tn">随机化合物</span><div class="tb"><i style="width:'+er+'%"></i></div><span class="tv">'+er+'%（'+extHit+'/'+extTot+'）</span></div>';
+  }
+  html += '<div class="hint2">低层全对、高层全错，说明基础扎实但长词与专业命名法还需要补；「随机化合物」一层考的是系统命名规则，不依赖死记词库，正确率低建议重点练「写英语」里的命名题。</div></div>';
   html += '<div class="panel"><div class="row"><button class="btn btn-primary" onclick="tst=null;renderTest()">再测一次</button>'+
     '<button class="btn btn-ghost" onclick="switchTab(\'review\')">去复习错词</button></div></div>';
   box.innerHTML = html;
